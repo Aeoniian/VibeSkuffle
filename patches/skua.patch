@@ -414,7 +414,7 @@ index 21a5128a1efe1809b75afeb6eb38b4cb6c85293d..7f48d8a897654aa9e7fe015fa263871c
 +    Skua(crate::skua::Request),
  }
 diff --git a/desktop/src/gui/context_menu.rs b/desktop/src/gui/context_menu.rs
-index 148d4c933b35c4a428bd2037c90758952ac77b70..322c0cd9fbf65758592db800a286e92229abb4cb 100644
+index 148d4c933b35c4a428bd2037c90758952ac77b70..13c2560d0e6fb8d033c916d1c3af896ebf87d873 100644
 --- a/desktop/src/gui/context_menu.rs
 +++ b/desktop/src/gui/context_menu.rs
 @@ -174,7 +174,7 @@ impl ContextMenu {
@@ -468,6 +468,17 @@ index 148d4c933b35c4a428bd2037c90758952ac77b70..322c0cd9fbf65758592db800a286e922
                              item_clicked = true;
                          }
                      })
+@@ -475,7 +506,9 @@ impl<'a> Rows<'a> {
+         options: &[&str],
+         selected: usize,
+     ) -> Option<usize> {
+-        if !self.value(ui, title, hint, options[selected]) {
++        // A launcher can use automatic graphics without selecting an explicit API.
++        let displayed = options.get(selected).copied().unwrap_or("Automatic");
++        if !self.value(ui, title, hint, displayed) {
+             return None;
+         }
+         segmented(ui, self.z, &format!("{title}_{}", self.id), options, selected)
 diff --git a/desktop/src/main.rs b/desktop/src/main.rs
 index d8e56d2bd3c369f02c9fd56458adead249e95a24..89033d325b336ed571156b6b66f6ab1ac02c24d0 100644
 --- a/desktop/src/main.rs

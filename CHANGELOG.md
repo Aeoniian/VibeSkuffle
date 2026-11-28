@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.1
+
+- Fixed a crash when opening Mugetsu’s right-click menu with automatic graphics selected. The menu now displays **Automatic** and leaves the explicit graphics API choices available.
+
 ## v1.1.0
 
 ### Added
