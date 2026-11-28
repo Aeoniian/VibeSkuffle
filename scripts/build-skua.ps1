@@ -6,7 +6,7 @@ $root = Split-Path $PSScriptRoot -Parent
 $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 $env:GIT_CONFIG_PARAMETERS = "'core.autocrlf=false'"
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
-$commit = 'a3c8cac340583ecd8b939725e4674f855dd6d1a3'   # VibeSkua version the sources were merged against (v2.1.1 plus current main)
+$commit = (Get-Content -LiteralPath (Join-Path $root 'upstream-base.txt'))[1].Trim()
 
 $skua = Join-Path $root 'VibeSkua'
 if (-not (Test-Path (Join-Path $skua '.git'))) {

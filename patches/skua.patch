@@ -1,5 +1,5 @@
 diff --git a/core/src/avm2/globals/json.rs b/core/src/avm2/globals/json.rs
-index 43e19628..dbfa051c 100644
+index 43e196285d28f5a6a0c09442b92087e6a2cbf6c0..dbfa051c4f79c5df39521d0841b47ab3aad2555f 100644
 --- a/core/src/avm2/globals/json.rs
 +++ b/core/src/avm2/globals/json.rs
 @@ -181,7 +181,20 @@ impl<'gc> AvmSerializer<'gc> {
@@ -36,31 +36,31 @@ index 43e19628..dbfa051c 100644
              Value::Bool(b) => JsonValue::from(b),
              Value::String(s) => JsonValue::from(s.to_utf8_lossy().deref()),
 diff --git a/desktop/Cargo.toml b/desktop/Cargo.toml
-index b36589f7..f047fc1a 100644
+index d1552359311c8d805dd89d96aa75caa6fb013bf0..396351a998432f128469f9212c2224b40450c4b9 100644
 --- a/desktop/Cargo.toml
 +++ b/desktop/Cargo.toml
-@@ -74,7 +74,7 @@ ashpd = { version = "0.13.0", features = ["settings", "game_mode"] }
+@@ -74,7 +74,7 @@ ashpd = { version = "0.14.0", features = ["settings", "game_mode"] }
  [target.'cfg(windows)'.dependencies]
  # AQW build: DXGI, to see which graphics chip Mugetsu will use (see `mugetsu::intel_graphics`).
  windows = { version = "0.62", features = ["Win32_Graphics_Dxgi"] }
--windows-sys = { version = "0.61.2", features = ["Win32_System_Console", "Win32_Storage_FileSystem", "Win32_System_Threading", "Win32_Foundation", "Win32_System_Diagnostics_Debug", "Win32_System_Kernel", "Win32_System_LibraryLoader", "Win32_System_Environment", "Win32_UI_WindowsAndMessaging"] }
-+windows-sys = { version = "0.61.2", features = ["Win32_System_Console", "Win32_Storage_FileSystem", "Win32_System_Threading", "Win32_Foundation", "Win32_System_Diagnostics_Debug", "Win32_System_Kernel", "Win32_System_LibraryLoader", "Win32_System_Environment", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse"] }
+-windows-sys = { version = "0.61.2", features = ["Win32_System_Console", "Win32_Storage_FileSystem", "Win32_System_Threading", "Win32_Foundation", "Win32_System_Diagnostics_Debug", "Win32_System_Kernel", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Environment", "Win32_UI_WindowsAndMessaging"] }
++windows-sys = { version = "0.61.2", features = ["Win32_System_Console", "Win32_Storage_FileSystem", "Win32_System_Threading", "Win32_Foundation", "Win32_System_Diagnostics_Debug", "Win32_System_Kernel", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Environment", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse"] }
  
  [build-dependencies]
  vergen = { version = "10.0.3", features = ["build", "cargo"] }
 diff --git a/desktop/src/app.rs b/desktop/src/app.rs
-index a5f7bc25..16ab3282 100644
+index 1f648131aaf05071feaef7116f14d4ee1c66fdf0..0c57ce776485fa8a4ee5be5d288eb4942c69fbbb 100644
 --- a/desktop/src/app.rs
 +++ b/desktop/src/app.rs
-@@ -57,6 +57,7 @@ struct MainWindow {
+@@ -62,6 +62,7 @@ struct MainWindow {
      last_redraw: Instant,
      /// With frame interpolation on: when the next in-between draw is due (see `pace_interpolation`).
      next_draw_time: Option<Instant>,
 +    gpu_retry_at: Option<Instant>,
      /// When the last draw started.
      draw_started: Instant,
-     /// Recent averages of a draw's and a SWF frame's time on the main thread (ms).
-@@ -84,6 +85,9 @@ struct PerfStats {
+     /// Recent averages of a draw's and a SWF frame's time on the main thread (ms). AQW build:
+@@ -124,6 +125,9 @@ struct PerfStats {
      windows_logged: u32,
      /// Highest orphaned-avatar threshold a retention report was logged for.
      retention_reports_at: usize,
@@ -70,7 +70,7 @@ index a5f7bc25..16ab3282 100644
      frame_ms_sum: f64,
      frame_ms_max: f64,
      gap_ms_max: f64,
-@@ -119,12 +123,14 @@ impl PerfStats {
+@@ -163,12 +167,14 @@ impl PerfStats {
          self.last_frame = Some(now);
          self.frames += 1;
          self.game_frames += game_frames;
@@ -85,7 +85,7 @@ index a5f7bc25..16ab3282 100644
          self.render_ms_sum += render_ms;
          self.render_ms_max = self.render_ms_max.max(render_ms);
      }
-@@ -238,6 +244,12 @@ impl PerfStats {
+@@ -304,6 +310,12 @@ impl PerfStats {
              avg(self.render_ms_sum, self.renders),
              self.render_ms_max,
          );
@@ -98,8 +98,8 @@ index a5f7bc25..16ab3282 100644
          let counts = ruffle_render_wgpu::perf_counters::take();
          let per_render = ruffle_render_wgpu::perf_counters::NAMES
              .iter()
-@@ -420,17 +432,120 @@ fn timer_parts(before: &[u64; ruffle_render_wgpu::perf_counters::timers::LEN]) -
-     if parts.is_empty() { "none of the timed work".to_string() } else { parts }
+@@ -788,17 +800,120 @@ fn timer_parts(before: &[u64; ruffle_render_wgpu::perf_counters::timers::LEN]) -
+     }
  }
  
 +/// The window's Win32 handle (HWND), on Windows.
@@ -220,7 +220,7 @@ index a5f7bc25..16ab3282 100644
                  let frame_budget_ms = player
                      .as_ref()
                      .map_or(1000.0 / 24.0, |player| 1000.0 / player.frame_rate());
-@@ -532,7 +647,8 @@ impl MainWindow {
+@@ -1042,7 +1157,8 @@ impl MainWindow {
                  }
              }
              WindowEvent::Occluded(occluded) => {
@@ -230,7 +230,7 @@ index a5f7bc25..16ab3282 100644
                  if !occluded {
                      // Nothing repaints us on its own if the movie is paused.
                      self.gui.window().request_redraw();
-@@ -581,6 +697,13 @@ impl MainWindow {
+@@ -1095,6 +1211,13 @@ impl MainWindow {
                  self.player.handle_event(PlayerEvent::FocusLost);
              }
              WindowEvent::MouseInput { button, state, .. } => {
@@ -244,7 +244,33 @@ index a5f7bc25..16ab3282 100644
                  if self.gui.is_context_menu_visible() {
                      return;
                  }
-@@ -777,7 +900,9 @@ impl MainWindow {
+@@ -1289,6 +1412,25 @@ impl MainWindow {
+                 mugetsu::set_show_fps(on);
+                 self.gui.window().request_redraw();
+             }
++            Setting::FlashEdges(on) => {
++                ruffle_render::tessellator::set_flash_aa(on);
++                if let Some(mut player) = self.player.get() {
++                    let quality = player.quality();
++                    player.renderer_mut().set_quality(quality);
++                }
++                self.gui.window().request_redraw();
++            }
++            Setting::OpenLogFolder => {
++                if let Some(folder) = mugetsu::log_folder() {
++                    #[cfg(windows)]
++                    let result = std::process::Command::new("explorer.exe").arg(folder).spawn().map(|_| ());
++                    #[cfg(not(windows))]
++                    let result = webbrowser::open(&folder.to_string_lossy());
++                    if let Err(error) = result {
++                        tracing::warn!("Could not open the renderer log folder: {error}");
++                    }
++                }
++            }
+             Setting::MemoryLimit(mb) => {
+                 mugetsu::set_memory_limit_mb(mb);
+                 if mb == 0 {
+@@ -1387,7 +1529,9 @@ impl MainWindow {
  
          // To prevent issues like waiting on resize indefinitely (#11364) or desyncing the window state on Windows,
          // do not resize while window is maximized.
@@ -255,7 +281,7 @@ index a5f7bc25..16ab3282 100644
  
          let (viewport_size, state) = if should_resize {
              let movie_width = swf_header.stage_size().width().to_pixels();
-@@ -939,8 +1064,10 @@ impl MainWindow {
+@@ -1616,8 +1760,10 @@ impl MainWindow {
                  });
                  self.check_redraw();
              }
@@ -267,17 +293,20 @@ index a5f7bc25..16ab3282 100644
      }
  
      /// AQW build: with frame interpolation on (title-bar menu), sends a picture on every refresh
-@@ -951,10 +1078,22 @@ impl MainWindow {
-     /// frame, else it draws once per frame as without interpolation.
+@@ -1629,7 +1775,7 @@ impl MainWindow {
      fn pace_interpolation(&mut self) {
          self.next_draw_time = None;
--        if !ruffle_core::frame_interpolation::enabled() || self.minimized || self.occluded {
-+        if !crate::render_policy::should_draw(
-+            self.minimized, self.occluded, crate::skua::headless(),
-+        ) {
+         self.uncapped = false;
+-        if self.minimized || self.occluded {
++        if !crate::render_policy::should_draw(self.minimized, self.occluded, crate::skua::headless()) {
+             // (A step on trial cannot be judged while nothing is shown: it stands.)
+             self.limit_trial = None;
              return;
+@@ -1641,11 +1787,18 @@ impl MainWindow {
+         if uncapped == self.vsync {
+             self.set_vsync(!uncapped);
          }
-         let now = Instant::now();
++        let now = Instant::now();
 +        if let Some(retry) = self.gpu_retry_at {
 +            if now < retry {
 +                self.next_draw_time = Some(retry);
@@ -285,28 +314,35 @@ index a5f7bc25..16ab3282 100644
 +            }
 +            self.gui.window().request_redraw();
 +        }
-+        if !ruffle_core::frame_interpolation::enabled() {
-+            return;
-+        }
+         if !ruffle_core::frame_interpolation::enabled() {
+             self.limit_trial = None;
+             return;
+         }
+-        let now = Instant::now();
          if self
              .refresh_checked
              .is_none_or(|checked| now.duration_since(checked) > Duration::from_secs(2))
-@@ -1044,6 +1183,14 @@ impl MainWindow {
+@@ -1950,13 +2103,12 @@ impl MainWindow {
      }
  
      fn check_redraw(&self) {
+-        // AQW build: nothing is drawn while the window is minimized (see the redraw handler),
+-        // so nothing is asked for either. A redraw that was asked for came back at once,
+-        // was skipped, left the frame "not drawn yet", and was asked for again on the next
+-        // turn of the loop: a minimized player kept one processor core busy (890-950 ms a
+-        // second of the main thread, with or without frame interpolation). When the window
+-        // is back, the next game frame asks.
+-        if self.minimized || self.occluded {
 +        if self.gpu_retry_at.is_some_and(|retry| Instant::now() < retry) {
 +            return;
 +        }
 +        if !crate::render_policy::should_draw(
 +            self.minimized, self.occluded, crate::skua::headless(),
 +        ) {
-+            return;
-+        }
+             return;
+         }
          let player = self.player.get();
-         // AQW build: like Flash Player's normal pacing, only draw once a new SWF frame has run.
-         // AQW calls `updateAfterEvent()` from timers and hovers change between frames, which
-@@ -1160,11 +1307,27 @@ impl ApplicationHandler<RuffleEvent> for App {
+@@ -2075,11 +2227,27 @@ impl ApplicationHandler<RuffleEvent> for App {
                  }
              }
  
@@ -334,15 +370,15 @@ index a5f7bc25..16ab3282 100644
              let max_window_size = get_screen_size(&window);
              window.set_max_inner_size(Some(max_window_size));
              let window = Arc::new(window);
-@@ -1235,6 +1398,7 @@ impl ApplicationHandler<RuffleEvent> for App {
+@@ -2152,6 +2320,7 @@ impl ApplicationHandler<RuffleEvent> for App {
                  frame_since_render: true,
                  last_redraw: Instant::now(),
                  next_draw_time: None,
 +                gpu_retry_at: None,
                  draw_started: Instant::now(),
                  draw_cost_ms: 2.0,
-                 frame_cost_ms: 3.0,
-@@ -1358,6 +1522,22 @@ impl ApplicationHandler<RuffleEvent> for App {
+                 between_cost_ms: 2.0,
+@@ -2295,6 +2464,22 @@ impl ApplicationHandler<RuffleEvent> for App {
                  event_loop.exit();
              }
  
@@ -366,10 +402,10 @@ index a5f7bc25..16ab3282 100644
          }
      }
 diff --git a/desktop/src/custom_event.rs b/desktop/src/custom_event.rs
-index 13be623d..08e1ac3f 100644
+index 21a5128a1efe1809b75afeb6eb38b4cb6c85293d..7f48d8a897654aa9e7fe015fa263871ceccc9921 100644
 --- a/desktop/src/custom_event.rs
 +++ b/desktop/src/custom_event.rs
-@@ -51,4 +51,7 @@ pub enum RuffleEvent {
+@@ -54,4 +54,7 @@ pub enum RuffleEvent {
  
      /// Export Ruffle Bundle from currently playing content and open save dialog.
      ExportBundle,
@@ -378,10 +414,10 @@ index 13be623d..08e1ac3f 100644
 +    Skua(crate::skua::Request),
  }
 diff --git a/desktop/src/gui/context_menu.rs b/desktop/src/gui/context_menu.rs
-index 5708e9ec..b08a2528 100644
+index 148d4c933b35c4a428bd2037c90758952ac77b70..322c0cd9fbf65758592db800a286e92229abb4cb 100644
 --- a/desktop/src/gui/context_menu.rs
 +++ b/desktop/src/gui/context_menu.rs
-@@ -170,7 +170,7 @@ impl ContextMenu {
+@@ -174,7 +174,7 @@ impl ContextMenu {
                                  if !item.enabled {
                                      continue;
                                  }
@@ -390,44 +426,16 @@ index 5708e9ec..b08a2528 100644
                                      .clicked()
                                  {
                                      send(RuffleEvent::ContextMenuItemClicked(i));
-@@ -179,64 +179,102 @@ impl ContextMenu {
+@@ -183,8 +183,39 @@ impl ContextMenu {
                              }
                          }
  
--                        section(ui, z, "GRAPHICS");
--                        row_title(ui, z, "Edge smoothing", "Flash-style is lighter on laptops");
--                        if let Some(choice) = segmented(
--                            ui,
--                            z,
--                            "edges",
--                            &["Flash-style", "MSAA"],
--                            if settings.flash_edges { 0 } else { 1 },
--                        ) {
--                            send(RuffleEvent::MugetsuSetting(Setting::FlashEdges(choice == 0)));
--                            item_clicked = true;
--                        }
--                        ui.add_space(6.0 * z);
--                        if toggle_row(
--                            ui,
--                            z,
--                            "Frame interpolation",
--                            "Smoother motion, best on strong PCs",
--                            settings.interpolation,
--                        ) {
--                            send(RuffleEvent::MugetsuSetting(Setting::Interpolation(
--                                !settings.interpolation,
--                            )));
--                            item_clicked = true;
--                        }
--                        if settings.graphics_choice {
--                            ui.add_space(4.0 * z);
--                            row_title(ui, z, "Graphics API", "Changing it restarts Mugetsu");
--                            let (options, values) = graphics_options();
--                            let current = values
+-                        // Mugetsu's settings (the same rows as the menu bar's "Mugetsu" menu).
+-                        if settings_rows(ui, z, &settings, MENU_ID, &mut changes) {
 +                        // Skua build: inside VibeSkuffle only the graphics API is chosen here (its
 +                        // Graphics menu has the other settings, for every account at once).
 +                        if crate::skua::enabled() {
-+                            section(ui, z, "THIS ACCOUNT");
++                            let mut rows = Rows::new(ui, z, "skua-account");
 +                            let label = crate::skua::client_script_label();
 +                            ui.add_sized(vec2(WIDTH * z, 24.0 * z), egui::Label::new(egui::RichText::new(&label).size(12.5 * z).color(MUTED)).truncate()).on_hover_text(&label);
 +                            let running = crate::skua::client_running();
@@ -435,131 +443,45 @@ index 5708e9ec..b08a2528 100644
 +                                crate::skua::client_action(if running { "stop" } else { "start" });
 +                                item_clicked = true;
 +                            }
-+                            if toggle_row(ui, z, "Headless", "Hide rendering for this account", crate::skua::client_headless()) {
++                            if rows.toggle(ui, "Headless", "Hide rendering for this account", crate::skua::client_headless()) {
 +                                crate::skua::client_action("headless"); item_clicked = true;
 +                            }
-+                            if toggle_row(ui, z, "Lag Killer", "Hide the game world for this account", crate::skua::client_lagkiller()) {
++                            if rows.toggle(ui, "Lag Killer", "Hide the game world for this account", crate::skua::client_lagkiller()) {
 +                                crate::skua::client_action("lagkiller"); item_clicked = true;
 +                            }
 +                            if action_row(ui, z, "Restart Client", Some("Keep login/script")).clicked() {
 +                                crate::skua::client_action("restart"); item_clicked = true;
 +                            }
-+                            section(ui, z, "GRAPHICS API");
-+                            row_title(ui, z, "Graphics API", "Restarts this account's game (login and script kept)");
++                            rows.divider(ui);
 +                            const APIS: [&str; 3] = ["vulkan", "dx12", "gl"];
 +                            let current = APIS
-                                 .iter()
--                                .position(|&g| g == settings.graphics)
--                                .unwrap_or(0);
--                            if let Some(choice) = segmented(ui, z, "graphics", options, current) {
--                                send(RuffleEvent::MugetsuSetting(Setting::Graphics(values[choice])));
++                                .iter()
 +                                .position(|&api| api == crate::skua::graphics())
 +                                .unwrap_or(APIS.len());
 +                            if let Some(choice) =
-+                                segmented(ui, z, "skua_graphics", &["Vulkan", "DirectX 12", "OpenGL"], current)
++                                rows.choice(ui, "Graphics API", "Restarts this account's game (login and script kept)", &["Vulkan", "DirectX 12", "OpenGL"], current)
 +                            {
 +                                crate::skua::choose_graphics(APIS[choice]);
-                                 item_clicked = true;
-                             }
--                        }
-+                        } else {
-+                            section(ui, z, "GRAPHICS");
-+                            row_title(ui, z, "Edge smoothing", "Flash-style is lighter on laptops");
-+                            if let Some(choice) = segmented(
-+                                ui,
-+                                z,
-+                                "edges",
-+                                &["Flash-style", "MSAA"],
-+                                if settings.flash_edges { 0 } else { 1 },
-+                            ) {
-+                                send(RuffleEvent::MugetsuSetting(Setting::FlashEdges(choice == 0)));
 +                                item_clicked = true;
 +                            }
-+                            ui.add_space(6.0 * z);
-+                            if toggle_row(
-+                                ui,
-+                                z,
-+                                "Frame interpolation",
-+                                "Smoother motion, best on strong PCs",
-+                                settings.interpolation,
-+                            ) {
-+                                send(RuffleEvent::MugetsuSetting(Setting::Interpolation(
-+                                    !settings.interpolation,
-+                                )));
-+                                item_clicked = true;
-+                            }
-+                            if settings.graphics_choice {
-+                                ui.add_space(4.0 * z);
-+                                row_title(ui, z, "Graphics API", "Changing it restarts Mugetsu");
-+                                let (options, values) = graphics_options();
-+                                let current = values
-+                                    .iter()
-+                                    .position(|&g| g == settings.graphics)
-+                                    .unwrap_or(0);
-+                                if let Some(choice) = segmented(ui, z, "graphics", options, current) {
-+                                    send(RuffleEvent::MugetsuSetting(Setting::Graphics(values[choice])));
-+                                    item_clicked = true;
-+                                }
-+                            }
- 
--                        section(ui, z, "DISPLAY");
--                        if toggle_row(ui, z, "Show FPS", "A small counter in the corner", settings.show_fps)
--                        {
--                            send(RuffleEvent::MugetsuSetting(Setting::ShowFps(!settings.show_fps)));
--                            item_clicked = true;
--                        }
--                        if toggle_row(ui, z, "Full screen", "Esc leaves full screen", fullscreen) {
--                            send(if fullscreen {
--                                RuffleEvent::ExitFullScreen
--                            } else {
--                                RuffleEvent::EnterFullScreen
--                            });
--                            item_clicked = true;
--                        }
-+                            section(ui, z, "DISPLAY");
-+                            if toggle_row(ui, z, "Show FPS", "A small counter in the corner", settings.show_fps)
-+                            {
-+                                send(RuffleEvent::MugetsuSetting(Setting::ShowFps(!settings.show_fps)));
-+                                item_clicked = true;
-+                            }
-+                            // Skua build: the game is a window inside Skua's; no full screen there.
-+                            if !crate::skua::enabled()
-+                                && toggle_row(ui, z, "Full screen", "Esc leaves full screen", fullscreen)
-+                            {
-+                                send(if fullscreen {
-+                                    RuffleEvent::ExitFullScreen
-+                                } else {
-+                                    RuffleEvent::EnterFullScreen
-+                                });
-+                                item_clicked = true;
-+                            }
- 
--                        section(ui, z, "HELP");
--                        if action_row(ui, z, "Open log folder", Some("↗")).clicked() {
--                            send(RuffleEvent::MugetsuSetting(Setting::OpenLogFolder));
--                            item_clicked = true;
-+                            section(ui, z, "HELP");
-+                            if action_row(ui, z, "Open log folder", Some("â†—")).clicked() {
-+                                send(RuffleEvent::MugetsuSetting(Setting::OpenLogFolder));
-+                                item_clicked = true;
-+                            }
++                        } else if settings_rows(ui, z, &settings, MENU_ID, &mut changes) {
+                             item_clicked = true;
                          }
                      })
-             });
 diff --git a/desktop/src/main.rs b/desktop/src/main.rs
-index 0c50b93f..63a363b5 100644
+index d8e56d2bd3c369f02c9fd56458adead249e95a24..89033d325b336ed571156b6b66f6ab1ac02c24d0 100644
 --- a/desktop/src/main.rs
 +++ b/desktop/src/main.rs
-@@ -16,6 +16,8 @@ mod heap_census;
- mod log;
+@@ -17,6 +17,8 @@ mod log;
+ mod memory_split;
  mod mugetsu;
  mod player;
 +mod skua;
 +mod render_policy;
  mod preferences;
+ mod test_hooks;
  #[cfg(feature = "tracy")]
- mod tracy;
-@@ -159,10 +161,18 @@ fn panic_hook(info: &PanicHookInfo) {
+@@ -162,10 +164,18 @@ fn panic_hook(info: &PanicHookInfo) {
      let message = info.payload_as_str().unwrap_or("panic occurred");
  
      // AQW build: keep the crash and where it happened in ruffle.log.
@@ -579,7 +501,7 @@ index 0c50b93f..63a363b5 100644
  
      // AQW build (Mugetsu): no "report to the Ruffle developers" link (this is a modified build;
      // its crashes aren't theirs to triage). Say plainly what happened instead.
-@@ -212,7 +222,11 @@ fn mugetsu_args() -> Vec<std::ffi::OsString> {
+@@ -215,7 +225,11 @@ fn mugetsu_args() -> Vec<std::ffi::OsString> {
      }
      let gui = args.iter().any(|a| is(a, "--gui"));
      args.retain(|a| !is(a, "--gui"));
@@ -591,8 +513,8 @@ index 0c50b93f..63a363b5 100644
 +        && Opt::try_parse_from(&args).map_or(true, |opt| opt.movie_url.is_some());
      if has_movie {
          // A movie was given (or the arguments don't parse; let clap report that): plain Ruffle.
-         return args;
-@@ -280,7 +294,8 @@ fn mugetsu_args() -> Vec<std::ffi::OsString> {
+         // (`RUFFLE_TEST_INTERPOLATION=1`, testing: with frame interpolation, as AQW can have.)
+@@ -338,7 +352,8 @@ fn mugetsu_args() -> Vec<std::ffi::OsString> {
          ("--no-gui", None, None),
          ("--graphics", Some("-g"), Some(graphics)),
      ]);
@@ -602,7 +524,7 @@ index 0c50b93f..63a363b5 100644
      for (flag, short, value) in defaults {
          if (flag == "--no-gui" && gui) || given(flag) || short.is_some_and(given) {
              continue;
-@@ -325,7 +340,8 @@ fn main() -> Result<(), Error> {
+@@ -385,7 +400,8 @@ fn main() -> Result<(), Error> {
  
      let logs_path = &preferences.cli.cache_directory.join("log");
      mugetsu::set_log_folder(logs_path.clone());
@@ -612,7 +534,7 @@ index 0c50b93f..63a363b5 100644
      if let Some(parent) = log_path.parent() {
          std::fs::create_dir_all(parent)?;
      }
-@@ -335,7 +351,12 @@ fn main() -> Result<(), Error> {
+@@ -395,7 +411,12 @@ fn main() -> Result<(), Error> {
  
      // [NA] `_guard` cannot be `_` or it'll immediately drop
      // https://docs.rs/tracing-appender/latest/tracing_appender/non_blocking/index.html
@@ -627,12 +549,21 @@ index 0c50b93f..63a363b5 100644
  
      // AQW build (Mugetsu): by default the log keeps warnings, crash details and Mugetsu's
 diff --git a/desktop/src/mugetsu.rs b/desktop/src/mugetsu.rs
-index 0876301a..1f4ca31b 100644
+index e2b78f008f77f7de4338ba972410a4520d049b25..4aec876b3da2b3cf4d246e1248397f397d1d55c0 100644
 --- a/desktop/src/mugetsu.rs
 +++ b/desktop/src/mugetsu.rs
-@@ -292,7 +292,11 @@ impl MenuSettings {
+@@ -291,6 +291,8 @@ pub fn save_interpolation(on: bool) {
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ pub enum Setting {
+     Interpolation(bool),
++    FlashEdges(bool),
++    OpenLogFolder,
+     /// A graphics API picked in a menu: asked about first (see `gui::prompt`).
+     Graphics(Option<Graphics>),
+     /// The same, confirmed: saved, and Mugetsu starts again after closing normally.
+@@ -464,7 +466,11 @@ impl MenuSettings {
+         Self {
              interpolation: ruffle_core::frame_interpolation::enabled(),
-             flash_edges: ruffle_render::tessellator::flash_aa_switch(),
              graphics: saved_graphics(),
 -            graphics_choice: (cfg!(windows) || cfg!(target_os = "linux")) && plays_aqw(),
 +            // Skua build: not inside Skua, which starts Mugetsu with its own graphics setting
@@ -641,24 +572,24 @@ index 0876301a..1f4ca31b 100644
 +                && plays_aqw()
 +                && !crate::skua::enabled(),
              show_fps: show_fps(),
-         }
-     }
-@@ -747,7 +751,7 @@ pub fn check_gpu_choice(window: Arc<Window>, chosen: &wgpu::AdapterInfo, power:
- /// so and a message (once per version) offers to open the download page. Nothing is
- /// downloaded or installed; a `no-update-check` file next to Mugetsu.exe turns this off.
- pub fn spawn_update_check(window: Arc<Window>) {
+             update_reminders: update_reminders(),
+             uncapped: uncapped(),
+@@ -1546,7 +1552,7 @@ pub fn spawn_update_check(
+     window: Arc<Window>,
+     events: winit::event_loop::EventLoopProxy<crate::custom_event::RuffleEvent>,
+ ) {
 -    if exe_flag("no-update-check") {
 +    if exe_flag("no-update-check") || crate::skua::enabled() {
          return;
      }
      let _ = std::thread::Builder::new()
 diff --git a/desktop/src/player.rs b/desktop/src/player.rs
-index b37bdd8a..67bd4275 100644
+index 899a446564ed009f6ba1aa62a7c4f5a4f565ab8a..4038126cb9e2ab1642b489b482f983503607d475 100644
 --- a/desktop/src/player.rs
 +++ b/desktop/src/player.rs
-@@ -276,7 +276,14 @@ impl ActivePlayer {
-             .expect("Couldn't create wgpu rendering backend");
-         RENDER_INFO.with(|i| *i.borrow_mut() = Some(renderer.debug_info().to_string()));
+@@ -286,7 +286,14 @@ impl ActivePlayer {
+             Box::new(renderer)
+         };
  
 -        if opt.player.dummy_external_interface.unwrap_or_default() {
 +        if crate::skua::enabled() {
@@ -674,7 +605,7 @@ index b37bdd8a..67bd4275 100644
              }));
 diff --git a/desktop/src/render_policy.rs b/desktop/src/render_policy.rs
 new file mode 100644
-index 00000000..d8586647
+index 0000000000000000000000000000000000000000..d85866476b0e557d9c751b9979ba581b735700fb
 --- /dev/null
 +++ b/desktop/src/render_policy.rs
 @@ -0,0 +1,59 @@
@@ -739,7 +670,7 @@ index 00000000..d8586647
 +}
 diff --git a/desktop/src/skua.rs b/desktop/src/skua.rs
 new file mode 100644
-index 00000000..bea366f7
+index 0000000000000000000000000000000000000000..bea366f726b7177b864aee1f8eb3726fe162d1fd
 --- /dev/null
 +++ b/desktop/src/skua.rs
 @@ -0,0 +1,585 @@
@@ -1329,35 +1260,202 @@ index 00000000..bea366f7
 +    }
 +}
 diff --git a/desktop/src/windows.rs b/desktop/src/windows.rs
-index a7d1275d..db53e4ec 100644
+index 4de6033c6df735b6a4568635ee0b8ead2a2a5aef..4512f89030030533510fadbb6e58fd227fe8482e 100644
 --- a/desktop/src/windows.rs
 +++ b/desktop/src/windows.rs
-@@ -132,7 +132,7 @@ unsafe extern "system" fn crash_filter(
-         },
+@@ -195,7 +195,11 @@ unsafe extern "system" fn crash_filter(
+         |folder| folder.display().to_string(),
      );
-     let vulkan_starting = crate::mugetsu::vulkan_starting();
--    tracing::error!(
-+    let details = format!(
-         "fatal native crash: exception 0x{code:08X} in {} at offset 0x{:X} (Vulkan starting: \
-         {vulkan_starting})\n{}",
-         module
-@@ -141,8 +141,13 @@ unsafe extern "system" fn crash_filter(
-         module.as_ref().map_or(0, |m| m.offset),
-         std::backtrace::Backtrace::force_capture()
-     );
-+    tracing::error!("{details}");
  
 -    if code == EXCEPTION_ILLEGAL_INSTRUCTION && in_mugetsu {
 +    if crate::skua::enabled() {
 +        // Skua mode: no dialog (it waits for a click while the account sits dead). Save the
 +        // details and end; VibeSkuffle starts a new player and logs back in.
-+        crate::skua::write_crash(&details);
++        crate::skua::write_crash(&format!("{record}\n{stack}"));
 +    } else if code == EXCEPTION_ILLEGAL_INSTRUCTION && in_mugetsu {
          message_box(
-             "Mugetsu can't run on this PC: it needs a processor with AVX2 (Intel Core 4th \
-             generation from 2013 or newer, AMD Ryzen or newer). Some budget Celeron and Pentium \
+             // (It said the processor lacked AVX2: true of the builds up to 1.6.0, which
+             // needed it. From 1.7.0 Mugetsu is built for any 64-bit processor.)
+diff --git a/frontend-utils/src/backends/audio.rs b/frontend-utils/src/backends/audio.rs
+index 07f01d05a8b1978e3b6785c0d945e2ab239a6ffd..7483cce1476eaa16594aca7d086fe78a9dcfb33b 100644
+--- a/frontend-utils/src/backends/audio.rs
++++ b/frontend-utils/src/backends/audio.rs
+@@ -5,6 +5,10 @@ use ruffle_core::backend::audio::{
+     SoundStreamInfo, SoundTransform, swf,
+ };
+ use ruffle_core::impl_audio_mixer_backend;
++use std::{
++    sync::{Arc, atomic::{AtomicBool, Ordering}},
++    time::{Duration, Instant},
++};
+ 
+ #[derive(Debug, thiserror::Error)]
+ pub enum CpalError {
+@@ -25,12 +29,15 @@ pub enum CpalError {
+ }
+ 
+ pub struct CpalAudioBackend {
+-    #[expect(dead_code)]
+     device: cpal::Device,
+-    #[expect(dead_code)]
+     config: cpal::StreamConfig,
++    sample_format: SampleFormat,
+     stream: cpal::Stream,
+     mixer: AudioMixer,
++    preferred_device_name: Option<String>,
++    stream_lost: Arc<AtomicBool>,
++    next_device_check: Instant,
++    paused: bool,
+ }
+ 
+ impl CpalAudioBackend {
+@@ -49,25 +56,53 @@ impl CpalAudioBackend {
+         let mixer = AudioMixer::new(config.channels as u8, config.sample_rate.0);
+ 
+         // Start the audio stream.
+-        let stream = {
+-            let mixer = mixer.proxy();
+-            let error_handler = move |err| tracing::error!("Audio stream error: {}", err);
++        let stream_lost = Arc::new(AtomicBool::new(false));
++        let stream = Self::build_stream(&device, &config, sample_format, &mixer, stream_lost.clone())?;
++        stream.play().map_err(CpalError::Play)?;
++
++        Ok(Self {
++            device,
++            config,
++            sample_format,
++            stream,
++            mixer,
++            preferred_device_name: preferred_device_name.map(str::to_owned),
++            stream_lost,
++            next_device_check: Instant::now() + Duration::from_secs(2),
++            paused: false,
++        })
++    }
++
++    fn build_stream(
++        device: &cpal::Device,
++        config: &cpal::StreamConfig,
++        sample_format: SampleFormat,
++        mixer: &AudioMixer,
++        stream_lost: Arc<AtomicBool>,
++    ) -> Result<cpal::Stream, CpalError> {
++        let mixer = mixer.proxy();
++        let error_handler = move |err| {
++            if matches!(err, cpal::StreamError::DeviceNotAvailable) {
++                stream_lost.store(true, Ordering::Relaxed);
++            }
++            tracing::error!("Audio stream error: {err}");
++        };
+ 
+             match sample_format {
+                 cpal::SampleFormat::F32 => device.build_output_stream(
+-                    &config,
++                    config,
+                     move |buffer, _| mixer.mix::<f32>(buffer),
+                     error_handler,
+                     None,
+                 ),
+                 cpal::SampleFormat::I16 => device.build_output_stream(
+-                    &config,
++                    config,
+                     move |buffer, _| mixer.mix::<i16>(buffer),
+                     error_handler,
+                     None,
+                 ),
+                 cpal::SampleFormat::U16 => device.build_output_stream(
+-                    &config,
++                    config,
+                     move |buffer: &mut [u16], _| {
+                         // Since I couldn't easily make `mixer` work with `u16` samples,
+                         // we fill the buffer as if it was `&[i16]`, and then rotate
+@@ -81,30 +116,72 @@ impl CpalAudioBackend {
+                     None,
+                 ),
+                 _ => return Err(CpalError::UnsupportedSampleFormat(sample_format)),
+-            }?
+-        };
+-
+-        stream.play().map_err(CpalError::Play)?;
++            }.map_err(CpalError::Build)
++    }
+ 
+-        Ok(Self {
+-            device,
+-            config,
+-            stream,
+-            mixer,
+-        })
++    fn refresh_output(&mut self) -> Result<(), CpalError> {
++        let host = cpal::default_host();
++        let device = get_suitable_output_device(self.preferred_device_name.as_deref(), &host)
++            .ok_or(CpalError::NoDevices)?;
++        if same_output_device(&device, &self.device) && !self.stream_lost.load(Ordering::Relaxed) {
++            return Ok(());
++        }
++
++        let stream_lost = Arc::new(AtomicBool::new(false));
++        let stream = Self::build_stream(&device, &self.config, self.sample_format, &self.mixer, stream_lost.clone())?;
++        if !self.paused {
++            let _ = self.stream.pause();
++            if let Err(error) = stream.play() {
++                let _ = self.stream.play();
++                return Err(CpalError::Play(error));
++            }
++        }
++        self.stream = stream;
++        self.device = device;
++        self.stream_lost = stream_lost;
++        Ok(())
+     }
+ }
+ 
+ impl AudioBackend for CpalAudioBackend {
+     impl_audio_mixer_backend!(mixer);
+ 
++    fn tick(&mut self) {
++        let now = Instant::now();
++        if now < self.next_device_check {
++            return;
++        }
++        self.next_device_check = now + Duration::from_secs(2);
++        if let Err(error) = self.refresh_output() {
++            self.next_device_check = now + Duration::from_secs(10);
++            tracing::debug!("Could not reopen audio output: {error}");
++        }
++    }
++
+     fn play(&mut self) {
+-        self.stream.play().expect("Error trying to resume CPAL audio stream. This feature may not be supported by your audio device.");
++        self.paused = false;
++        if let Err(error) = self.stream.play() {
++            self.stream_lost.store(true, Ordering::Relaxed);
++            tracing::warn!("Could not resume audio output: {error}");
++        }
+     }
+ 
+     fn pause(&mut self) {
+-        self.stream.pause().expect("Error trying to pause CPAL audio stream. This feature may not be supported by your audio device.");
++        self.paused = true;
++        if let Err(error) = self.stream.pause() {
++            tracing::warn!("Could not pause audio output: {error}");
++        }
++    }
++}
++
++fn same_output_device(left: &cpal::Device, right: &cpal::Device) -> bool {
++    #[cfg(target_os = "windows")]
++    if let (cpal::platform::DeviceInner::Wasapi(left), cpal::platform::DeviceInner::Wasapi(right)) =
++        (left.as_inner(), right.as_inner())
++    {
++        return left == right;
+     }
++    left.name().ok() == right.name().ok()
+ }
+ 
+ fn get_suitable_output_device(
 diff --git a/frontend-utils/src/backends/navigator.rs b/frontend-utils/src/backends/navigator.rs
-index f97721b0..28e46629 100644
+index f97721b070c57fdfa364a8324a526c495b57d20e..28e4662983b8998ac211bf6dd196daf46040fdb8 100644
 --- a/frontend-utils/src/backends/navigator.rs
 +++ b/frontend-utils/src/backends/navigator.rs
 @@ -81,7 +81,13 @@ impl<F: FutureSpawner<Error>, I: NavigatorInterface> ExternalNavigatorBackend<F,
@@ -1375,11 +1473,11 @@ index f97721b0..28e46629 100644
              .user_agent(concat!(
                  "Ruffle/",
 diff --git a/render/wgpu/src/backend.rs b/render/wgpu/src/backend.rs
-index b51a8007..bfc24732 100644
+index 6999e3576802206f326e54f02984ff02da901d12..6c54ebb4058d00988b16da678e59e5397eb95e0e 100644
 --- a/render/wgpu/src/backend.rs
 +++ b/render/wgpu/src/backend.rs
-@@ -455,6 +455,24 @@ impl<T: RenderTarget> WgpuRenderBackend<T> {
-         })
+@@ -503,6 +503,26 @@ impl<T: RenderTarget> WgpuRenderBackend<T> {
+         self.active_frame.uploads.clone()
      }
  
 +    /// VibeSkuffle: test admission BEFORE Player::render, which commits bitmap caches.
@@ -1389,7 +1487,9 @@ index b51a8007..bfc24732 100644
 +            tracing::warn!(target: "ruffle_aqw_perf", "GPU readiness poll failed: {error}");
 +            return false;
 +        }
-+        self.active_frame.in_flight.ready()
++        self.active_frame.pending.is_none_or(|ticket|
++            self.active_frame.present.as_ref().is_some_and(|present| present.completed(ticket)))
++            && self.active_frame.in_flight.lock().unwrap_or_else(|error| error.into_inner()).ready()
 +    }
 +
 +    /// Optional headless budget: trim idle textures without waiting for GPU completion.
@@ -1403,7 +1503,7 @@ index b51a8007..bfc24732 100644
      /// AQW build: frees every spare pooled texture and lets the GPU release the memory, for
      /// when the GPU's memory is nearly full (see Mugetsu's memory watch).
      pub fn aqw_trim_memory(&mut self) {
-@@ -1116,7 +1134,9 @@ impl<T: RenderTarget + 'static> RenderBackend for WgpuRenderBackend<T> {
+@@ -1213,7 +1233,9 @@ impl<T: RenderTarget + 'static> RenderBackend for WgpuRenderBackend<T> {
          jobs: &[(&swf::Shape, f32, Stretch, &dyn BitmapSource)],
      ) -> Vec<ShapeHandle> {
          use rayon::prelude::*;
@@ -1414,24 +1514,25 @@ index b51a8007..bfc24732 100644
              return jobs
                  .iter()
                  .map(|(shape, scale, stretch, source)| {
-@@ -1433,7 +1453,7 @@ impl<T: RenderTarget + 'static> RenderBackend for WgpuRenderBackend<T> {
-         self.active_frame.staging_belt.finish();
+@@ -1480,7 +1502,7 @@ impl<T: RenderTarget + 'static> RenderBackend for WgpuRenderBackend<T> {
  
+         // AQW build: from the present thread when there is one (see `crate::present`).
          self.active_frame
 -            .submit_for_target(&self.descriptors, &self.target, frame_output);
 +            .submit_for_target(&self.descriptors, &self.target, frame_output, false);
          // AQW build: this pool (cacheAsBitmap and their filters) used to be thrown away every
          // frame, recreating ~150 textures per frame in crowded AQW rooms. Besides the CPU cost,
          // the graphics driver leaked host memory on that churn (10-90 MB/s). Keep it across
-@@ -1856,6 +1876,7 @@ impl<T: RenderTarget + 'static> RenderBackend for WgpuRenderBackend<T> {
-             &self.descriptors,
-             &texture_target,
-             frame_output,
-+            true,
-         ));
+@@ -1919,7 +1941,7 @@ impl<T: RenderTarget + 'static> RenderBackend for WgpuRenderBackend<T> {
+ 
+         let index =
+             self.active_frame
+-                .submit_for_target(&self.descriptors, &texture_target, frame_output);
++                .submit_for_target(&self.descriptors, &texture_target, frame_output, true);
  
          let sync_handle = self.make_queue_sync_handle(
-@@ -2030,7 +2051,19 @@ async fn request_device(
+             texture_target,
+@@ -2095,7 +2117,19 @@ async fn request_device(
              // come and go all the time in AQW (layers, cached bitmaps, filters) and left the big
              // blocks mostly empty: 6-10 GB reserved for ~2 GB used after a session.
              // `RUFFLE_GPU_MEMORY_HINTS=performance` restores the old block sizes.
@@ -1452,43 +1553,71 @@ index b51a8007..bfc24732 100644
                  .is_ok_and(|v| v.eq_ignore_ascii_case("performance"))
              {
                  wgpu::MemoryHints::Performance
-@@ -2075,7 +2108,7 @@ pub struct ActiveFrame {
-     pub command_encoder: wgpu::CommandEncoder,
+@@ -2232,7 +2266,7 @@ pub struct ActiveFrame {
      draws_since_flush: u32,
-     /// AQW build: frames submitted to the GPU and possibly not finished yet.
--    in_flight: std::collections::VecDeque<SubmissionIndex>,
-+    in_flight: crate::frame_queue::FrameQueue<SubmissionIndex>,
- }
- 
- impl ActiveFrame {
-@@ -2097,6 +2130,7 @@ impl ActiveFrame {
-         descriptors: &Descriptors,
+     /// AQW build: frames submitted to the GPU and possibly not finished yet (shared with the
+     /// present thread's jobs, see `submit_for_target`).
+-    in_flight: Arc<std::sync::Mutex<std::collections::VecDeque<SubmissionIndex>>>,
++    in_flight: Arc<std::sync::Mutex<crate::frame_queue::FrameQueue<SubmissionIndex>>>,
+     /// AQW build: the thread frames are submitted from, if any (see `crate::present`), and
+     /// the ticket of the frame handed to it and not known to be submitted yet (see
+     /// `ensure_presented`).
+@@ -2292,6 +2326,7 @@ impl ActiveFrame {
+         descriptors: &Arc<Descriptors>,
          target: &T,
          frame: T::Frame,
 +        wait_for_budget: bool,
-     ) -> SubmissionIndex {
+     ) -> Option<SubmissionIndex> {
+         self.ensure_presented();
          self.draws_since_flush = 0;
-         self.staging_belt.finish();
-@@ -2115,26 +2149,31 @@ impl ActiveFrame {
+@@ -2326,6 +2361,7 @@ impl ActiveFrame {
+                             &in_flight,
+                             index,
+                             timers::PRESENT_GPU_WAIT,
++                            false,
+                         );
+                     };
+                     self.pending = Some(present.run(Box::new(job)));
+@@ -2348,41 +2384,41 @@ impl ActiveFrame {
+             target.submit(&descriptors.device, &descriptors.queue, command_buffers, frame)
          });
          self.staging_belt.recall();
+-        Self::limit_in_flight(descriptors, &self.in_flight, index.clone(), timers::GPU_WAIT);
++        Self::limit_in_flight(descriptors, &self.in_flight, index.clone(), timers::GPU_WAIT, wait_for_budget);
+         Some(index)
+     }
  
--        // AQW build: when the GPU is the bottleneck (2000+ passes of full-screen layers),
--        // nothing made the CPU wait for it, so submitted frames queued up without limit, and
--        // so did everything they hold (process memory grew ~90 MB/s). Keep at most
--        // MAX_FRAMES_IN_FLIGHT frames queued, like games do; this never delays a frame the
--        // GPU keeps up with, and shortens the queue (latency) when it doesn't.
+-    /// AQW build: when the GPU is the bottleneck (2000+ passes of full-screen layers),
+-    /// nothing made the CPU wait for it, so submitted frames queued up without limit, and
+-    /// so did everything they hold (process memory grew ~90 MB/s). Keep at most
+-    /// MAX_FRAMES_IN_FLIGHT frames queued, like games do; this never delays a frame the
+-    /// GPU keeps up with, and shortens the queue (latency) when it doesn't. The wait is timed
+-    /// as `wait_timer` (`GPU_WAIT`, or `PRESENT_GPU_WAIT` on the present thread).
++    /// Track completion for frame admission. Only synchronous offscreen work waits here.
+     fn limit_in_flight(
+         descriptors: &Descriptors,
+-        in_flight: &std::sync::Mutex<std::collections::VecDeque<SubmissionIndex>>,
++        in_flight: &std::sync::Mutex<crate::frame_queue::FrameQueue<SubmissionIndex>>,
+         index: SubmissionIndex,
+         wait_timer: usize,
++        wait_for_budget: bool,
+     ) {
+-        use crate::perf_counters::timers;
 -        const MAX_FRAMES_IN_FLIGHT: usize = 2;
--        self.in_flight.push_back(index.clone());
--        while self.in_flight.len() > MAX_FRAMES_IN_FLIGHT {
--            let oldest = self.in_flight.pop_front().expect("queue is not empty");
+-        let mut in_flight = in_flight
+-            .lock()
+-            .unwrap_or_else(|poisoned| poisoned.into_inner());
+-        in_flight.push_back(index);
+-        while in_flight.len() > MAX_FRAMES_IN_FLIGHT {
+-            let oldest = in_flight.pop_front().expect("queue is not empty");
 -            let start = std::time::Instant::now();
--            timers::time(timers::GPU_WAIT, || {
+-            timers::time(wait_timer, || {
 -                let _ = descriptors.device.poll(wgpu::PollType::Wait {
++        let mut in_flight = in_flight.lock().unwrap_or_else(|error| error.into_inner());
 +        // VibeSkuffle: admission is checked by the frontend before the next render.
 +        // Completion callbacks retain unfinished work, including after a slow GPU frame.
 +        // No two-second wait on the thread servicing game logic and bridge requests.
-+        let completed = self.in_flight.submitted(index.clone());
++        let completed = in_flight.submitted(index.clone());
 +        descriptors.queue.on_submitted_work_done(move || {
 +            completed.store(true, std::sync::atomic::Ordering::Release);
 +        });
@@ -1496,33 +1625,31 @@ index b51a8007..bfc24732 100644
 +        // Preserve its existing backpressure, but never forget an index after a timeout.
 +        // Visible movie frames instead use the frontend's nonblocking admission check.
 +        if wait_for_budget {
-+            while self.in_flight.over_limit() {
-+                let oldest = self.in_flight.oldest().cloned().expect("pending submission");
-+                let start = std::time::Instant::now();
-+                let result = descriptors.device.poll(wgpu::PollType::Wait {
++            while in_flight.over_limit() {
++                let oldest = in_flight.oldest().cloned().expect("pending submission");
++                let result = crate::perf_counters::timers::time(wait_timer, || descriptors.device.poll(wgpu::PollType::Wait {
                      submission_index: Some(oldest),
                      timeout: Some(std::time::Duration::from_secs(2)),
-                 });
+-                });
 -            });
 -            crate::perf_counters::add(
 -                crate::perf_counters::GPU_WAIT_MS,
 -                start.elapsed().as_millis() as u32,
 -            );
-+                crate::perf_counters::add(crate::perf_counters::GPU_WAIT_MS,
-+                    start.elapsed().as_millis() as u32);
++                }));
 +                if let Err(error) = result {
 +                    tracing::warn!(target: "ruffle_aqw_perf", "Offscreen GPU wait incomplete; retaining submission: {error}");
 +                    break;
 +                }
 +            }
          }
-         index
      }
+ 
 diff --git a/render/wgpu/src/buffer_pool.rs b/render/wgpu/src/buffer_pool.rs
-index 01f4e5e7..14527cfe 100644
+index e8847684cdd836a306af62698b84306609a86eab..0a9f0c197fb14ac33c7c2c295db13e2ce6f2024f 100644
 --- a/render/wgpu/src/buffer_pool.rs
 +++ b/render/wgpu/src/buffer_pool.rs
-@@ -303,6 +303,36 @@ impl TexturePool {
+@@ -334,6 +334,36 @@ impl TexturePool {
              }
          }
      }
@@ -1561,7 +1688,7 @@ index 01f4e5e7..14527cfe 100644
  /// AQW build: set while the GPU's memory is nearly full (see `set_memory_pressure`).
 diff --git a/render/wgpu/src/frame_queue.rs b/render/wgpu/src/frame_queue.rs
 new file mode 100644
-index 00000000..70f7572b
+index 0000000000000000000000000000000000000000..70f7572b6d96ab8fb78a6875595b7844485b7dd5
 --- /dev/null
 +++ b/render/wgpu/src/frame_queue.rs
 @@ -0,0 +1,92 @@
@@ -1658,18 +1785,18 @@ index 00000000..70f7572b
 +    }
 +}
 diff --git a/render/wgpu/src/lib.rs b/render/wgpu/src/lib.rs
-index 87b1f621..ab2bc13d 100644
+index 7c3bfd630bb126bff0e4ddae51ecc5af4c659652..22f1bf828f6ef33383c96fccadf5327ba607d0bd 100644
 --- a/render/wgpu/src/lib.rs
 +++ b/render/wgpu/src/lib.rs
-@@ -29,6 +29,7 @@ type Error = Box<dyn std::error::Error>;
- #[macro_use]
- pub mod utils;
- mod segments;
+@@ -32,6 +32,7 @@ pub mod segments;
+ pub mod present;
+ pub mod render_thread;
+ pub mod layer_cache;
 +mod frame_queue;
  mod arena;
+ pub mod shape_uploads;
  
- mod bitmaps;
-@@ -678,11 +679,18 @@ pub(crate) fn catch_out_of_memory<R>(device: &wgpu::Device, f: impl FnOnce() ->
+@@ -777,11 +778,18 @@ pub(crate) fn catch_out_of_memory<R>(device: &wgpu::Device, f: impl FnOnce() ->
  /// their memory is really released (including resources only kept alive by finished command
  /// buffers waiting on wgpu's background drop thread).
  pub(crate) fn release_gpu_memory(descriptors: &descriptors::Descriptors) {
@@ -1693,14 +1820,31 @@ index 87b1f621..ab2bc13d 100644
  }
  
  /// AQW build: running out of GPU memory is not fatal.
+diff --git a/render/wgpu/src/present.rs b/render/wgpu/src/present.rs
+index aa8d0f5b569a09da0fc812f0cc92b45742c848f5..907e6cf634a278a6ee056ff8174cb69fca06ac07 100644
+--- a/render/wgpu/src/present.rs
++++ b/render/wgpu/src/present.rs
+@@ -123,6 +123,12 @@ impl PresentThread {
+         ticket
+     }
+ 
++    /// Waits until the job with `ticket` is done.
++    pub fn completed(&self, ticket: u64) -> bool {
++        self.check_panic();
++        *lock(&self.shared.done) >= ticket
++    }
++
+     /// Waits until the job with `ticket` is done.
+     pub fn wait_for(&self, ticket: u64) {
+         let mut done = lock(&self.shared.done);
 diff --git a/render/wgpu/src/segments.rs b/render/wgpu/src/segments.rs
-index 2176e6b2..ffa22f27 100644
+index 50cd2912c408ab9017144c13a99b009f7c286486..4a5a8f596f758c07656c36f07a09c14b902ba193 100644
 --- a/render/wgpu/src/segments.rs
 +++ b/render/wgpu/src/segments.rs
-@@ -102,7 +102,10 @@ pub fn finish_all(
-     let mut encoders = SEGMENTS.with(|s| std::mem::take(&mut *s.borrow_mut()));
-     set_cut(cut_points());
-     encoders.push(tail);
+@@ -140,7 +140,10 @@ pub fn take_all(tail: wgpu::CommandEncoder) -> Vec<wgpu::CommandEncoder> {
+ 
+ /// Finishes `encoders` in parallel, returning their command buffers in the same order.
+ pub fn finish_encoders(encoders: Vec<wgpu::CommandEncoder>) -> Vec<wgpu::CommandBuffer> {
 -    if encoders.len() == 1 {
 +    static MIN: OnceLock<usize> = OnceLock::new();
 +    let min = *MIN.get_or_init(|| std::env::var("SKUA_PARALLEL_MIN_SEGMENTS")

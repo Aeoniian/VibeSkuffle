@@ -10,7 +10,11 @@ def application_file(path):
     if any(part in ('','.','..') or ':' in part for part in value.split('/')): return False
     if value.startswith('assemblies/'): return value.endswith(('.dll','.so','.dylib'))
     if value.startswith('ruffle/'): return value=='ruffle/mugetsu.exe' or value.endswith('.dll')
-    if value.startswith('plugins/'): return value in ('plugins/butlerv5.dll','plugins/dailytracker.dll','plugins/skua.plugin.dailytracker.dll','plugins/skua.plugin.cosmetics.dll')
+    if value.startswith('plugins/'): return value in ('plugins/butlerv5.dll','plugins/dailytracker.dll','plugins/skua.plugin.dailytracker.dll','plugins/skua.plugin.cosmetics.dll','plugins/skua.plugin.omniscope.dll')
+    if value.startswith('ffdec/runtime/'):
+        return value in ('ffdec/runtime/release', 'ffdec/runtime/vibeskua-runtime-info.txt') or value.startswith(
+            ('ffdec/runtime/bin/', 'ffdec/runtime/conf/', 'ffdec/runtime/legal/', 'ffdec/runtime/lib/'))
+    if value.startswith('ffdec/'): return value.endswith(('.jar', '.bat', '.txt', '.md', '.license'))
     return bool(re.fullmatch(r'vibeskuffle(?:\.manager)?\.(?:exe|dll|deps\.json|runtimeconfig\.json)',value)) or value in {
         'skua.swf','use-ruffle.txt','velopack.dll','build-info.txt','release-version.txt','client-update.ps1'}
 

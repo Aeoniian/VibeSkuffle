@@ -9,9 +9,9 @@ VibeSkuffle combines and modifies these projects:
 | [Ruffle](https://github.com/ruffle-rs/ruffle) | MIT or Apache-2.0 | Mugetsu is built on it ([licenses/Ruffle-LICENSE.md](licenses/Ruffle-LICENSE.md)) |
 | [JPEXS FFDec](https://github.com/jindrapetrik/jpexs-decompiler) | GPL-3.0 | Bundled with VibeSkua (`FFDec/`), unchanged |
 
-**Modified Mugetsu.** The `ruffle/Mugetsu.exe` in VibeSkuffle releases is a modified version of Mugetsu
-v1.6.0 (changes made 2026-10). Its complete source is Mugetsu v1.6.0
-(`https://github.com/mugetsu-aqw/mugetsu`, tag `v1.6.0`) plus `patches/skua.patch` in this repository;
+**Modified Mugetsu.** The v1.1.0 source builds `ruffle/Mugetsu.exe` from
+[Mugetsu v2.0.3](https://github.com/mugetsu-aqw/mugetsu/releases/tag/v2.0.3)
+and `patches/skua.patch` in this repository.
 `2-build-ruffle.bat` rebuilds it. Released under GPL-3.0 (see `LICENSE`). It is not an official Mugetsu
 release, so please don't report its problems to the Mugetsu author.
 

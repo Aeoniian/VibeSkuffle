@@ -2,7 +2,7 @@
 
 **VibeSkua, running on Mugetsu (a faster Ruffle) instead of Flash, built to run a whole army for days without babysitting.**
 
-VibeSkuffle is [VibeSkua](https://github.com/NinjaXz/VibeSkua) (v2.1.2) with the Flash player swapped out for
+VibeSkuffle is based on [VibeSkua](https://github.com/NinjaXz/VibeSkua) with the Flash player swapped out for
 [Mugetsu](https://github.com/mugetsu-aqw/mugetsu), a performance-tuned build of the
 [Ruffle](https://ruffle.rs) Flash emulator. Everything VibeSkua does still works: scripts, the Manager, the
 army, plugins, hotkeys, the grabber and the packet tools. On top of that it gets back up by itself when something
@@ -10,6 +10,8 @@ goes wrong: stuck logins, crashes, freezes, memory build-up, and a crashed tab w
 
 > **Stable release: v1.0.53.** Download the [latest release](../../releases), or update directly through
 > **Manager → Updater**. Report problems in [Issues](../../issues).
+
+The [v1.1.0 source](CHANGELOG.md#v110) uses VibeSkua 2.1.6 and Mugetsu 2.0.3.
 
 v1.0.53 makes the Watch Dog fix for rooms that never load actually trigger. v1.0.52 added it and stopped Skip Cutscenes from hiding the world. v1.0.51 made the memory restart 8192 MB and switchable (Watch Dog window, Memory tab); v1.0.5 raised it to 4000 MB (1650 MB restarted busy windows too often), fixed the Accept AC Drops spam,
 adds Noxus2k-AQW's Watch Dog rescue changes and a Game-Only Full Screen (Shift+F11). The release ZIP is tidied: the two
@@ -270,7 +272,7 @@ Lucas Correa.
 If you contributed to any of these and are missing or want your entry changed, open an [issue](../../issues).
 
 The game player shipped here is a **modified** Mugetsu (it adds the bridge VibeSkuffle talks to). Its source is
-Mugetsu v1.6.0 plus [`patches/skua.patch`](patches/skua.patch). This repository is licensed under
+the pinned Mugetsu release plus [`patches/skua.patch`](patches/skua.patch). This repository is licensed under
 **GPL-3.0** (see [LICENSE](LICENSE)); see [NOTICE.md](NOTICE.md) for details.
 
 Not affiliated with, endorsed by, or supported by Artix Entertainment, the Ruffle project, Mugetsu, Skua or

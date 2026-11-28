@@ -6,6 +6,9 @@ path of the program they start rewritten to `source/VibeSkuffle.dll` (the apphos
 exactly as before, from `source`, and its updater keeps working inside that folder."""
 import argparse, hashlib, json, re, shutil, subprocess, sys, zipfile
 from pathlib import Path
+from importlib import import_module
+
+application_file = import_module("make-update-manifest").application_file
 
 def write_launcher(apphost: Path, target: Path, relative_dll: str):
     """Copy a built apphost and rewrite the relative path of the .NET program it starts (a 1024 byte field right after the name)."""
@@ -26,9 +29,16 @@ def main():
     parser.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1])
     parser.add_argument('--templates',type=Path)
     parser.add_argument('--output',type=Path)
+    parser.add_argument('--client-source',type=Path)
+    parser.add_argument('--build',type=Path)
+    parser.add_argument('--mugetsu-source',type=Path)
     args=parser.parse_args()
     if not re.fullmatch(r'v\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?',args.version): parser.error('Invalid release version')
-    root=args.root.resolve(); build=root/'VibeSkua/Build'; templates=args.templates or root/'release-template'
+    root=args.root.resolve()
+    client=args.client_source or root/'VibeSkua'
+    build=args.build or client/'Build'
+    mugetsu=args.mugetsu_source or root/'mugetsu'
+    templates=args.templates or root/'release-template'
     package_name=f'VibeSkuffle-{args.version}-win-x64'; outer=root/'out/release-staging'/package_name; stage=outer/'source'
     if outer.exists(): raise SystemExit('Staging folder already exists: '+str(outer))
     stage.mkdir(parents=True)
@@ -40,32 +50,38 @@ def main():
            'AdvancedSkills.json','QuestData.json','ScriptDates.json']
     for name in names:
         folder='Skua.Manager.Avalonia/bin/Release/net10.0' if name.startswith('VibeSkuffle.Manager') or name=='client-update.ps1' else 'Skua.App.Avalonia/bin/Release/net10.0-windows'
-        fresh=root/'VibeSkua'/folder/name
-        source=fresh if fresh.is_file() else build/name
+        fresh=client/folder/name
+        source=build/name if (build/name).is_file() else fresh
         if source.is_file(): copy(source,name)
     for folder,extensions in [('Assemblies',{'.dll','.xml','.cs'}),('FFDec',{'.bat','.jar','.txt','.md','.license'})]:
         for file in (build/folder).rglob('*'):
-            if file.is_file() and file.suffix.lower() in extensions:
+            if file.is_file() and (file.suffix.lower() in extensions or (folder=='FFDec' and application_file(file.relative_to(build).as_posix()))):
                 source=file
                 if folder=='Assemblies':
                     relative=file.relative_to(build/folder)
                     for bin_folder in ['Skua.App.Avalonia/bin/Release/net10.0-windows','Skua.Manager.Avalonia/bin/Release/net10.0']:
-                        fresh=root/'VibeSkua'/bin_folder/relative
+                        fresh=client/bin_folder/relative
                         if fresh.is_file(): source=fresh; break
                 copy(source,file.relative_to(build))
     # Include newly added dependencies even when the local Build folder predates them.
     for bin_folder in ['Skua.Manager.Avalonia/bin/Release/net10.0','Skua.App.Avalonia/bin/Release/net10.0-windows']:
-        for file in (root/'VibeSkua'/bin_folder).glob('*.dll'):
+        for file in (client/bin_folder).glob('*.dll'):
             if file.name not in ('VibeSkuffle.dll','VibeSkuffle.Manager.dll'):
                 copy(file,Path('Assemblies')/file.name)
-    for name,project in [('ButlerV5.dll','Skua.Plugin.ButlerV5'),('Skua.Plugin.DailyTracker.dll','Skua.Plugin.DailyTracker'),('Skua.Plugin.Cosmetics.dll','Skua.Plugin.Cosmetics')]:
-        fresh=root/'VibeSkua'/project/'bin/Release/net10.0'/name
+    for name,project in [('ButlerV5.dll','Skua.Plugin.ButlerV5'),('Skua.Plugin.DailyTracker.dll','Skua.Plugin.DailyTracker'),('Skua.Plugin.Cosmetics.dll','Skua.Plugin.Cosmetics'),('Skua.Plugin.Omniscope.dll','Skua.Plugin.Omniscope')]:
+        fresh=client/project/'bin/Release/net10.0'/name
         copy(fresh if fresh.is_file() else build/'plugins'/name,Path('plugins')/name)
     copy(build/'ruffle/Mugetsu.exe','ruffle/Mugetsu.exe')
     for file in (build/'ruffle/LICENSES').rglob('*'):
         if file.is_file(): copy(file,file.relative_to(build))
     copy(build/'ruffle/THIRD-PARTY-NOTICES.txt','ruffle/THIRD-PARTY-NOTICES.txt')
-    copy(root/'mugetsu/LICENSE','ruffle/LICENSE-GPL-3.0.txt')
+    copy(mugetsu/'LICENSE','ruffle/LICENSE-GPL-3.0.txt')
+    for name in ('skua.patch', 'vibeskua-ruffle.patch'):
+        copy(root/'patches'/name,Path('SOURCE')/name)
+    copy(root/'upstream-base.txt','SOURCE/upstream-base.txt')
+    (stage/'SOURCE/mugetsu-base.txt').write_text(
+        'Mugetsu v2.0.3\n986bb349a1c403b3fa6c09f0613f329b1478c5af\n'
+        'https://github.com/mugetsu-aqw/mugetsu/releases/tag/v2.0.3\n',encoding='utf-8')
     for source,target in [('README.txt','README.txt'),('LICENSES-VibeSkuffle.txt','LICENSES-VibeSkuffle.txt'),('ruffle-README.txt','ruffle/README.txt')]:
         text=(templates/source).read_text(encoding='utf-8').replace('__REPO__','Aeoniian/VibeSkuffle').replace('v1.0.0-beta',args.version)
         (stage/target).write_text(text,encoding='utf-8',newline='\r\n')
@@ -74,10 +90,10 @@ def main():
     upstream_version=base_info[0]
     base=base_info[1]
     patch_hash=hashlib.sha256((root/'patches/vibeskua-ruffle.patch').read_bytes()).hexdigest()
-    (stage/'build-info.txt').write_text(f'VibeSkuffle {args.version}\n{upstream_version} · upstream {base}\nMugetsu 1.6.0 with VibeSkuffle bridge\nFork patch SHA256 {patch_hash}\n',encoding='utf-8')
+    (stage/'build-info.txt').write_text(f'VibeSkuffle {args.version}\n{upstream_version} · upstream {base}\nMugetsu 2.0.3 with VibeSkuffle bridge\nFork patch SHA256 {patch_hash}\n',encoding='utf-8')
     subprocess.run([sys.executable,str(root/'scripts/make-update-manifest.py'),str(stage),args.version],check=True)
     manifest=json.loads((stage/'vibeskuffle-update.json').read_text())
-    for required in ['VibeSkuffle.exe','VibeSkuffle.Manager.exe','ruffle/Mugetsu.exe','plugins/ButlerV5.dll','plugins/Skua.Plugin.DailyTracker.dll','plugins/Skua.Plugin.Cosmetics.dll','client-update.ps1']:
+    for required in ['VibeSkuffle.exe','VibeSkuffle.Manager.exe','ruffle/Mugetsu.exe','plugins/ButlerV5.dll','plugins/Skua.Plugin.DailyTracker.dll','plugins/Skua.Plugin.Cosmetics.dll','plugins/Skua.Plugin.Omniscope.dll','FFDec/Runtime/bin/java.exe','client-update.ps1']:
         if required not in manifest['Files']: raise RuntimeError('Missing release application file: '+required)
     # The two exes at the top: the normal apphosts, pointed at the program in source/.
     for exe,dll in [('VibeSkuffle.exe','VibeSkuffle.dll'),('VibeSkuffle.Manager.exe','VibeSkuffle.Manager.dll')]:

@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.1.0
+
+### Added
+
+- **Quick Account Launch** in the client tab bar. Press `Ctrl+Shift+L` to find and launch accounts or groups into tabs or separate windows. Accounts already running or launching are skipped.
+- **Per-account scripts** in the Manager. Assign a script or inherit the Manager default. The Manager flags an assigned file that goes missing.
+- **Manager Task Scheduler** with recurring and daily jobs, ordered script queues, optional client restarts between scripts, and run history.
+- **OMNISCOPE** for live game telemetry and searchable game data. FFDec now includes a portable Java 21 runtime.
+- **Auto Anti-Lag** for background tabs, with an option to restore visuals when a tab is shown again.
+
+### Fixed
+
+- Runtime-listed quest and script drops get inventory-pickup priority over automatic AC banking and non-AC rejection.
+- Manager batches use the server selected when you click Start. An eligible selected server gets the first attempt, with fallback available after an unsuccessful attempt.
+- The renderer detects output-device changes and attempts to reopen audio while preserving its mixer.
+- The Manager opens larger and remembers its size, maximized state, tag visibility, and Accounts grid layout.
+- Replaced the monocle with shutter shades on Windows executables, tray icons, and custom title bars. The Manager uses magenta and the client uses neon green.
+
+### Updated
+
+- **VibeSkua 2.1.6 and Avalonia 12.** Includes the expanded hotkey editor, configurable server-latency indicators, and updates to notifications, gameplay stats, inventory tools, quest loading, ButlerV5, and Android Remote desktop integration.
+- **Mugetsu 2.0.3 with the VibeSkuffle bridge.** Includes upstream fixes for frame interpolation, visual effects, high-resolution room colors, and DX12 capture.
+- **Watch Dog.** The upstream watchdog handles general script stalls when enabled. VibeSkuffle’s login recovery, empty-room recovery, and Rescue Allies remain available.
+
+### Installation and verification
+
+Extract v1.1.0 into a separate folder. The v1.0.53 updater rejects the new Java and FFDec file paths.
+
+The Astral Ephemerite Essence farm, the Artix/Swordhaven launch scenario, and audio switching across physical and virtual devices still need live verification. Crowd Mode and full Auto Anti-Lag coordination with CoreBots and Butler remain open.
+
 ## v1.0.53 (2026-11-08) - empty-room fix that actually triggers
 
 - The Watch Dog's empty-room rule from v1.0.52 never fired for the reported case: the character counted as loaded while the room had no monsters. It now also treats a map with no monsters at all as empty: after 90 seconds with a script running it jumps to the current cell, twice, and the third time rejoins the room if the character is not loaded. The Watch Dog logs when it first suspects an empty room. `SKUA_EMPTY_ROOM_SECONDS` still sets the time (0 = off). Thanks to Ramon Douglas for the video. See the [release notes](docs/RELEASE-v1.0.53.md).
