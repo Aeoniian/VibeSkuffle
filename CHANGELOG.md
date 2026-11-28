@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.11
+
+- Fixed a client crash on opening the ButlerV5 roster. The roster now adds the **Stop following** button once and handles roster-opening errors on the UI thread.
+- Rebuilt the Windows package with local build paths removed from the shipped binaries.
+
+Update through **Manager → Updater** from v1.1.0 or v1.1.1. For v1.0.53 and earlier, download the ZIP and extract it into a separate folder.
+
 ## v1.1.1
 
 - Fixed a crash when opening Mugetsu’s right-click menu with automatic graphics selected. The menu now displays **Automatic** and leaves the explicit graphics API choices available.

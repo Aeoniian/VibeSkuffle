@@ -8,10 +8,11 @@ VibeSkuffle is based on [VibeSkua](https://github.com/NinjaXz/VibeSkua) with the
 army, plugins, hotkeys, the grabber and the packet tools. On top of that it gets back up by itself when something
 goes wrong: stuck logins, crashes, freezes, memory build-up, and a crashed tab window.
 
-> **Stable release: v1.0.53.** Download the [latest release](../../releases), or update directly through
-> **Manager → Updater**. Report problems in [Issues](../../issues).
+> **Stable release v1.1.11.** Download the [latest release](../../releases).
+> On v1.1.0 and later, use **Manager → Updater**. If you have v1.0.53 or earlier,
+> download the ZIP and extract it into a separate folder. Report problems in [Issues](../../issues).
 
-The [v1.1.0 source](CHANGELOG.md#v110) uses VibeSkua 2.1.6 and Mugetsu 2.0.3.
+The current source uses VibeSkua 2.1.6 and Mugetsu 2.0.3. See the [changelog](CHANGELOG.md#v1111) for the ButlerV5 roster fix.
 
 v1.0.53 makes the Watch Dog fix for rooms that never load actually trigger. v1.0.52 added it and stopped Skip Cutscenes from hiding the world. v1.0.51 made the memory restart 8192 MB and switchable (Watch Dog window, Memory tab); v1.0.5 raised it to 4000 MB (1650 MB restarted busy windows too often), fixed the Accept AC Drops spam,
 adds Noxus2k-AQW's Watch Dog rescue changes and a Game-Only Full Screen (Shift+F11). The release ZIP is tidied: the two

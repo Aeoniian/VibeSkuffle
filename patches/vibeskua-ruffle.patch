@@ -16110,7 +16110,7 @@ index 0adcea9ef0d85adc523ea1fd0732c2acf906ef58..9cc27f10cd550a15ad4f90c7dfa9a3e7
          }
  
 diff --git a/Skua.Plugin.ButlerV5/ButlerV5Plugin.cs b/Skua.Plugin.ButlerV5/ButlerV5Plugin.cs
-index dfd32b86e5834dda0a6c96e1061815fcc09176d8..b1c87e965adc3ca3340af35b60e89d838a4684bf 100644
+index dfd32b86e5834dda0a6c96e1061815fcc09176d8..bcc3a476a87c30201bd7c890b783b48bef96180b 100644
 --- a/Skua.Plugin.ButlerV5/ButlerV5Plugin.cs
 +++ b/Skua.Plugin.ButlerV5/ButlerV5Plugin.cs
 @@ -385,6 +385,7 @@ public class ButlerV5Plugin : ISkuaPlugin
@@ -16281,6 +16281,39 @@ index dfd32b86e5834dda0a6c96e1061815fcc09176d8..b1c87e965adc3ca3340af35b60e89d83
      public void ReleaseFollowers()
      {
          DebugLog.Log("UI", "Release all clicked");
+@@ -690,9 +803,9 @@ public class ButlerV5Plugin : ISkuaPlugin
+ 
+     private void OpenWindow()
+     {
+-        try
++        RunOnUi(() =>
+         {
+-            RunOnUi(() =>
++            try
+             {
+                 if (_window == null)
+                 {
+@@ -705,13 +818,13 @@ public class ButlerV5Plugin : ISkuaPlugin
+                     _window.RefreshRoster();
+                     _window.Activate();
+                 }
+-            });
+-        }
+-        catch (Exception ex)
+-        {
+-            Log($"Could not open window: {ex.Message}",
+-                "Could not open window. See ButlerV5's debug log for details.");
+-        }
++            }
++            catch (Exception ex)
++            {
++                Log($"Could not open window: {ex.Message}",
++                    "Could not open window. See ButlerV5's debug log for details.");
++            }
++        });
+     }
+ 
+     /// <summary>Shows an informational message through Avalonia Skua's public dialog service.</summary>
 @@ -824,6 +937,55 @@ public class ButlerV5Plugin : ISkuaPlugin
      /// Follower side of "Follow me": watches other accounts' files and obeys when an
      /// online master lists this account. A manual follow always wins over orders.
@@ -16479,7 +16512,7 @@ index abfd8832362ee7e2e685e1a8846f8d160ce864e3..aa70df913dd1950cd66fd3e7c2327b45
                  if (_settings.QuestSync())
                      SyncRegisteredQuests(master);
 diff --git a/Skua.Plugin.ButlerV5/RosterWindow.cs b/Skua.Plugin.ButlerV5/RosterWindow.cs
-index eb5bb7942ee9c03a2d338ccef3425d29fc7b9d58..81988f0db3df19a1f11deff8e97858ee26cdab9d 100644
+index eb5bb7942ee9c03a2d338ccef3425d29fc7b9d58..ab1282496a5dc2c4fe287e7386d1368e46ebef06 100644
 --- a/Skua.Plugin.ButlerV5/RosterWindow.cs
 +++ b/Skua.Plugin.ButlerV5/RosterWindow.cs
 @@ -18,8 +18,11 @@ public sealed class RosterWindow : Window
@@ -16494,7 +16527,15 @@ index eb5bb7942ee9c03a2d338ccef3425d29fc7b9d58..81988f0db3df19a1f11deff8e97858ee
      private readonly TextBox _targetPlayerText;
      private readonly WrapPanel _targetHistory;
      private readonly TextBlock _targetHistoryLabel;
-@@ -79,7 +82,29 @@ public sealed class RosterWindow : Window
+@@ -71,7 +74,6 @@ public sealed class RosterWindow : Window
+             _plugin.StopFollow();
+             Refresh(force: true);
+         }, AvaloniaUi.Red);
+-        headerButtons.Children.Add(_stopButton);
+ 
+         _releaseAllButton = AvaloniaUi.Button("Release all", () =>
+         {
+@@ -79,7 +81,29 @@ public sealed class RosterWindow : Window
              Refresh(force: true);
          }, AvaloniaUi.OrangeButton);
          AvaloniaUi.SetToolTip(_releaseAllButton, "Clear this account's followers list; released butlers park at their configured location.");
@@ -16524,7 +16565,7 @@ index eb5bb7942ee9c03a2d338ccef3425d29fc7b9d58..81988f0db3df19a1f11deff8e97858ee
          Grid.SetColumn(headerButtons, 1);
          header.Children.Add(headerButtons);
          root.Children.Add(header);
-@@ -170,6 +195,15 @@ public sealed class RosterWindow : Window
+@@ -170,6 +194,15 @@ public sealed class RosterWindow : Window
          });
          footerActions.Children.Add(_summonAllButton);
  
@@ -16540,7 +16581,7 @@ index eb5bb7942ee9c03a2d338ccef3425d29fc7b9d58..81988f0db3df19a1f11deff8e97858ee
          Button settings = AvaloniaUi.Button("Settings", _plugin.OpenSettings);
          AvaloniaUi.SetToolTip(settings, "Open the ButlerV5 settings and debug log.");
          footerActions.Children.Add(settings);
-@@ -180,6 +214,7 @@ public sealed class RosterWindow : Window
+@@ -180,6 +213,7 @@ public sealed class RosterWindow : Window
  
          AvaloniaUi.SetContent(this, root);
          _plugin.SyncFilesChanged += OnSyncFilesChanged;
@@ -16548,7 +16589,7 @@ index eb5bb7942ee9c03a2d338ccef3425d29fc7b9d58..81988f0db3df19a1f11deff8e97858ee
          _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
          _timer.Tick += (_, _) => Refresh();
          _timer.Start();
-@@ -189,6 +224,7 @@ public sealed class RosterWindow : Window
+@@ -189,6 +223,7 @@ public sealed class RosterWindow : Window
          {
              _timer.Stop();
              _plugin.SyncFilesChanged -= OnSyncFilesChanged;
@@ -16556,7 +16597,7 @@ index eb5bb7942ee9c03a2d338ccef3425d29fc7b9d58..81988f0db3df19a1f11deff8e97858ee
          };
      }
  
-@@ -234,6 +270,30 @@ public sealed class RosterWindow : Window
+@@ -234,6 +269,30 @@ public sealed class RosterWindow : Window
  
      public void RefreshRoster() => Refresh(force: true);
  
@@ -16587,7 +16628,7 @@ index eb5bb7942ee9c03a2d338ccef3425d29fc7b9d58..81988f0db3df19a1f11deff8e97858ee
      private void Refresh(bool force = false)
      {
          // Your own account is the header; the list is everyone else.
-@@ -251,6 +311,7 @@ public sealed class RosterWindow : Window
+@@ -251,6 +310,7 @@ public sealed class RosterWindow : Window
          _stopButton.IsEnabled = !pluginOff;
          _releaseAllButton.IsVisible = myFollowers.Count > 0;
          _releaseAllButton.IsEnabled = !pluginOff;
@@ -16595,7 +16636,7 @@ index eb5bb7942ee9c03a2d338ccef3425d29fc7b9d58..81988f0db3df19a1f11deff8e97858ee
          _summonAllButton.IsEnabled = !pluginOff && followingWho == null;
          _sendToPlayerButton.IsEnabled = !pluginOff;
          AvaloniaUi.SetToolTip(_sendToPlayerButton, pluginOff
-@@ -272,6 +333,10 @@ public sealed class RosterWindow : Window
+@@ -272,6 +332,10 @@ public sealed class RosterWindow : Window
          AvaloniaUi.SetToolTip(_footerText, pluginOff
              ? "Open Settings and turn on 'Enable ButlerV5'."
              : $"The list updates as soon as an account changes, and checks again every {refreshSeconds}s.");
@@ -16606,7 +16647,7 @@ index eb5bb7942ee9c03a2d338ccef3425d29fc7b9d58..81988f0db3df19a1f11deff8e97858ee
  
          string myServer = _plugin.MyServerName;
          string snapshot = string.Join(";", online.Select(d =>
-@@ -286,7 +351,7 @@ public sealed class RosterWindow : Window
+@@ -286,7 +350,7 @@ public sealed class RosterWindow : Window
          if (online.Count == 0)
          {
              TextBlock empty = AvaloniaUi.TextBlock(12, AvaloniaUi.SubText);
@@ -16615,7 +16656,7 @@ index eb5bb7942ee9c03a2d338ccef3425d29fc7b9d58..81988f0db3df19a1f11deff8e97858ee
              empty.TextAlignment = TextAlignment.Center;
              empty.TextWrapping = TextWrapping.Wrap;
              empty.Margin = new Thickness(0, 40, 0, 0);
-@@ -379,7 +444,6 @@ public sealed class RosterWindow : Window
+@@ -379,7 +443,6 @@ public sealed class RosterWindow : Window
                  : summonedByMe ? $"Release {account.Username} before following them."
                  : followingMe ? $"{account.Username} is following you."
                  : followingOther ? $"{account.Username} is following {account.Following}."
@@ -16623,7 +16664,7 @@ index eb5bb7942ee9c03a2d338ccef3425d29fc7b9d58..81988f0db3df19a1f11deff8e97858ee
                  : null;
          if (followBlock != null)
          {
-@@ -405,7 +469,6 @@ public sealed class RosterWindow : Window
+@@ -405,7 +468,6 @@ public sealed class RosterWindow : Window
                  : amFollowing ? $"You're following {account.Username}; stop first."
                  : followingMe ? $"{account.Username} is already following you manually."
                  : followingOther ? $"{account.Username} is already following {account.Following}."

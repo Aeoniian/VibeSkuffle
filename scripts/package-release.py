@@ -23,6 +23,23 @@ def write_launcher(apphost: Path, target: Path, relative_dll: str):
     data[at:at+1024]=new+bytes(1024-len(new))
     target.write_bytes(bytes(data))
 
+def verify_no_local_profile_paths(directory: Path):
+    if sys.platform != 'win32':
+        return
+    profile = str(Path.home()).lower()
+    if len(profile) <= 3:
+        return
+    signatures = tuple(
+        path.encode(encoding)
+        for path in {profile, profile.replace('\\', '/')}
+        for encoding in ('utf-8', 'utf-16le')
+    )
+    for file in directory.rglob('*'):
+        if file.is_file():
+            contents = file.read_bytes().lower()
+            if any(signature in contents for signature in signatures):
+                raise RuntimeError(f'Local profile path in staged release file: {file.relative_to(directory)}')
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('version')
@@ -98,6 +115,7 @@ def main():
     # The two exes at the top: the normal apphosts, pointed at the program in source/.
     for exe,dll in [('VibeSkuffle.exe','VibeSkuffle.dll'),('VibeSkuffle.Manager.exe','VibeSkuffle.Manager.dll')]:
         write_launcher(stage/exe,outer/exe,'source/'+dll)
+    verify_no_local_profile_paths(outer)
     output=args.output or root/'out/releases'; output.mkdir(parents=True,exist_ok=True)
     archive=output/(package_name+'.zip')
     if archive.exists(): raise SystemExit('Archive already exists: '+str(archive))
