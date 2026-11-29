@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.1.12
+
+- Set the default graphics API in the Manager's **Accounts** tab before launching the game. The setting applies to new game windows and saved per-account choices still take precedence.
+- **Automatic** is the default for fresh installs. It starts with Vulkan on AMD Radeon and DirectX 12 on other Windows adapters. If you already have a graphics setting, select **Automatic** in Manager to switch to GPU-based selection.
+- The right-click **Graphics API** menu can switch to Vulkan, DirectX 12, or OpenGL in tabs opened without a saved account. The choice lasts until the tab closes. Tabs launched with a saved account still save the choice per account.
+- The tab host now shows a timeout if a game window takes more than 30 seconds to open. Startup dialogs no longer count as game windows, and other queued launches can continue while a slow tab is still starting.
+
+Update from v1.1.x through **Manager → Updater**. If you use v1.0.53 or earlier, download the Windows ZIP and extract it into a separate folder.
+
 ## v1.1.11
 
 - Fixed a client crash on opening the ButlerV5 roster. The roster now adds the **Stop following** button once and handles roster-opening errors on the UI thread.

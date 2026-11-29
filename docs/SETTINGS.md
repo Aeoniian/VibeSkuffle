@@ -34,8 +34,8 @@ Each window reads it when it starts, so restart the clients after editing it. Re
 - Start a line with an account name and a colon to apply it to that account only.
 
 ```
-# DirectX 12 (default). Remove or put # in front to use Vulkan.
---graphics dx12
+# Optional override. Omit for Automatic or choose a default in the Manager.
+# --graphics dx12
 
 # Restart a game window once it uses more than this much memory (MB). Default 6000.
 SKUA_MEMORY_LIMIT_MB=6000

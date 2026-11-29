@@ -102,7 +102,7 @@ def main():
     for source,target in [('README.txt','README.txt'),('LICENSES-VibeSkuffle.txt','LICENSES-VibeSkuffle.txt'),('ruffle-README.txt','ruffle/README.txt')]:
         text=(templates/source).read_text(encoding='utf-8').replace('__REPO__','Aeoniian/VibeSkuffle').replace('v1.0.0-beta',args.version)
         (stage/target).write_text(text,encoding='utf-8',newline='\r\n')
-    (stage/'ruffle-options.txt').write_text('# Shared game-window defaults. Per-account choices can be set in VibeSkuffle.\n--graphics dx12\n',encoding='utf-8')
+    (stage/'ruffle-options.txt').write_text('# Automatic graphics. Set a default in Manager or an override in a game window.\n',encoding='utf-8')
     base_info=(root/'upstream-base.txt').read_text().splitlines()
     upstream_version=base_info[0]
     base=base_info[1]

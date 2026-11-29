@@ -101,8 +101,8 @@ window when the PC runs low). With 16 GB those restarts just happen more often.
 
 ### Speed and memory
 - **Mugetsu instead of Flash.** Crowded rooms and big fights stay smooth: about 0.2 ms per bot↔game call.
-- **DirectX 12 by default.** In testing, about 1.4 GB less memory for 6 accounts than Vulkan at the same fps.
-  You can switch back in `ruffle-options.txt`.
+- **Automatic graphics selection.** Windows starts with Vulkan on AMD Radeon and DirectX 12 on other adapters.
+  You can override the choice in **Manager → Accounts → Default Graphics API**.
 - **Automatic memory cleanup.** Background accounts give unused memory back to Windows when you switch
   away and every 10 minutes after. 6 idle accounts went from ~5.4 GB to ~2.5 GB.
 - Background tabs run at 2 fps / low quality while in game, and at full speed while logging in.
@@ -214,7 +214,7 @@ matching file exists. Explicit custom paths remain supported. Settings stay in `
 [docs/SETTINGS.md](docs/SETTINGS.md). Common ones:
 
 ```
---graphics dx12                     # DirectX 12 (default). Remove for Vulkan.
+# --graphics dx12                   # Optional override. Omit for Automatic.
 SKUA_MEMORY_LIMIT_MB=6000           # restart a game window above this
 myalt: SKUA_MEMORY_LIMIT_MB=8000    # ...or set it for one account only
 SKUA_STUCK_SCRIPT_MINUTES=15        # relog a script that does nothing this long (0 = off)

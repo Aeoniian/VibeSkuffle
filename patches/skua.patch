@@ -479,8 +479,42 @@ index 148d4c933b35c4a428bd2037c90758952ac77b70..13c2560d0e6fb8d033c916d1c3af896e
              return None;
          }
          segmented(ui, self.z, &format!("{title}_{}", self.id), options, selected)
+diff --git a/desktop/src/gui/controller.rs b/desktop/src/gui/controller.rs
+index 759558edaf98c847fa3cf0d719559cd41077158d..13bffd9ed4f36f30d5efe1d1fb4f3e338e42cb35 100644
+--- a/desktop/src/gui/controller.rs
++++ b/desktop/src/gui/controller.rs
+@@ -91,6 +91,7 @@ impl GuiController {
+         no_gui: bool,
+     ) -> anyhow::Result<Self> {
+         let wanted: wgpu::Backends = preferences.graphics_backends().into();
++        let skua_automatic = cfg!(windows) && crate::skua::enabled() && crate::skua::graphics() == "auto";
+         // AQW build: a driver crash from here until shortly after the first frame counts as
+         // the Vulkan driver crashing at startup (see `mugetsu`).
+         crate::mugetsu::graphics_startup_begin(
+@@ -134,6 +135,10 @@ impl GuiController {
+                 crate::mugetsu::graphics_startup_begin(true, false);
+                 open(wgpu::Backends::VULKAN)?
+             }
++            Err(error) if skua_automatic && wanted == wgpu::Backends::VULKAN => {
++                tracing::warn!("Vulkan could not be started ({error}); trying DirectX 12");
++                open(wgpu::Backends::DX12)?
++            }
+             opened => opened?,
+         };
+         let adapter_info = adapter.get_info();
+@@ -154,7 +159,9 @@ impl GuiController {
+             adapter_info.name,
+             adapter_info.device_type
+         );
+-        if wanted.contains(wgpu::Backends::VULKAN) && adapter_info.backend != wgpu::Backend::Vulkan
++        if !skua_automatic
++            && wanted.contains(wgpu::Backends::VULKAN)
++            && adapter_info.backend != wgpu::Backend::Vulkan
+         {
+             aqw_warn_vulkan_fallback(&preferences, adapter_info.backend, &window, &event_loop);
+         } else if wanted == wgpu::Backends::DX12 && adapter_info.backend != wgpu::Backend::Dx12 {
 diff --git a/desktop/src/main.rs b/desktop/src/main.rs
-index d8e56d2bd3c369f02c9fd56458adead249e95a24..89033d325b336ed571156b6b66f6ab1ac02c24d0 100644
+index d8e56d2bd3c369f02c9fd56458adead249e95a24..fa2a7f1a924589478dc432b7ebaf0907aed3cf7d 100644
 --- a/desktop/src/main.rs
 +++ b/desktop/src/main.rs
 @@ -17,6 +17,8 @@ mod log;
@@ -525,7 +559,30 @@ index d8e56d2bd3c369f02c9fd56458adead249e95a24..89033d325b336ed571156b6b66f6ab1a
      if has_movie {
          // A movie was given (or the arguments don't parse; let clap report that): plain Ruffle.
          // (`RUFFLE_TEST_INTERPOLATION=1`, testing: with frame interpolation, as AQW can have.)
-@@ -338,7 +352,8 @@ fn mugetsu_args() -> Vec<std::ffi::OsString> {
+@@ -286,11 +300,11 @@ fn mugetsu_args() -> Vec<std::ffi::OsString> {
+     // Vulkan driver crashed while starting (see `mugetsu::vulkan_crashed_before`).
+     let low_power = args.windows(2).any(|pair| {
+         (is(&pair[0], "--power") || is(&pair[0], "-p")) && is(&pair[1], "low")
+-    }) || args.iter().any(|a| is(a, "--power=low"));
++    }) || args.iter().any(|a| is(a, "--power=low") || is(a, "-p=low"));
+     mugetsu::apply_drawing_switches();
+     let graphics = if given("--graphics") || given("-g") {
+         "vulkan" // unused: the given option wins
+-    } else if let Some(chosen) = mugetsu::saved_graphics() {
++    } else if let Some(chosen) = (!skua::enabled()).then(mugetsu::saved_graphics).flatten() {
+         #[cfg(target_os = "linux")]
+         mugetsu::add_title_note(chosen.name());
+         #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+@@ -310,6 +324,8 @@ fn mugetsu_args() -> Vec<std::ffi::OsString> {
+         mugetsu::add_title_note("Vulkan: DirectX 12 crashed on this PC");
+         DX12_CRASHED.with(|crashed| *crashed.borrow_mut() = Some(module));
+         "vulkan"
++    } else if skua::enabled() && cfg!(windows) {
++        mugetsu::skua_automatic_graphics(low_power)
+     } else if let Some(name) = mugetsu::intel_graphics(low_power) {
+         INTEL_DX12.with(|intel| *intel.borrow_mut() = Some(name));
+         "dx12"
+@@ -338,7 +354,8 @@ fn mugetsu_args() -> Vec<std::ffi::OsString> {
          ("--no-gui", None, None),
          ("--graphics", Some("-g"), Some(graphics)),
      ]);
@@ -535,7 +592,7 @@ index d8e56d2bd3c369f02c9fd56458adead249e95a24..89033d325b336ed571156b6b66f6ab1a
      for (flag, short, value) in defaults {
          if (flag == "--no-gui" && gui) || given(flag) || short.is_some_and(given) {
              continue;
-@@ -385,7 +400,8 @@ fn main() -> Result<(), Error> {
+@@ -385,7 +402,8 @@ fn main() -> Result<(), Error> {
  
      let logs_path = &preferences.cli.cache_directory.join("log");
      mugetsu::set_log_folder(logs_path.clone());
@@ -545,7 +602,7 @@ index d8e56d2bd3c369f02c9fd56458adead249e95a24..89033d325b336ed571156b6b66f6ab1a
      if let Some(parent) = log_path.parent() {
          std::fs::create_dir_all(parent)?;
      }
-@@ -395,7 +411,12 @@ fn main() -> Result<(), Error> {
+@@ -395,7 +413,12 @@ fn main() -> Result<(), Error> {
  
      // [NA] `_guard` cannot be `_` or it'll immediately drop
      // https://docs.rs/tracing-appender/latest/tracing_appender/non_blocking/index.html
@@ -560,7 +617,7 @@ index d8e56d2bd3c369f02c9fd56458adead249e95a24..89033d325b336ed571156b6b66f6ab1a
  
      // AQW build (Mugetsu): by default the log keeps warnings, crash details and Mugetsu's
 diff --git a/desktop/src/mugetsu.rs b/desktop/src/mugetsu.rs
-index e2b78f008f77f7de4338ba972410a4520d049b25..4aec876b3da2b3cf4d246e1248397f397d1d55c0 100644
+index e2b78f008f77f7de4338ba972410a4520d049b25..4d4726d8275e94501b7787c578cbb4dda2ce648d 100644
 --- a/desktop/src/mugetsu.rs
 +++ b/desktop/src/mugetsu.rs
 @@ -291,6 +291,8 @@ pub fn save_interpolation(on: bool) {
@@ -585,7 +642,27 @@ index e2b78f008f77f7de4338ba972410a4520d049b25..4aec876b3da2b3cf4d246e1248397f39
              show_fps: show_fps(),
              update_reminders: update_reminders(),
              uncapped: uncapped(),
-@@ -1546,7 +1552,7 @@ pub fn spawn_update_check(
+@@ -946,6 +952,19 @@ pub fn intel_graphics(low_power: bool) -> Option<String> {
+     matches!(vendor, 0x8086 | 0x5143 | 0x4D4F_4351).then_some(name)
+ }
+ 
++/// The Windows backend for VibeSkuffle's Automatic setting, before driver recovery.
++pub fn skua_automatic_graphics(low_power: bool) -> &'static str {
++    let adapter = preferred_adapter(low_power);
++    skua_graphics_for_vendor(adapter.map(|(vendor, _)| vendor))
++}
++
++fn skua_graphics_for_vendor(vendor: Option<u32>) -> &'static str {
++    match vendor {
++        Some(0x1002) => "vulkan", // AMD Radeon
++        _ => "dx12",
++    }
++}
++
+ /// The PCI vendor id and name of the graphics chip Windows lists first for high performance
+ /// (or low power), skipping software adapters.
+ #[cfg(windows)]
+@@ -1546,7 +1565,7 @@ pub fn spawn_update_check(
      window: Arc<Window>,
      events: winit::event_loop::EventLoopProxy<crate::custom_event::RuffleEvent>,
  ) {
@@ -681,10 +758,10 @@ index 0000000000000000000000000000000000000000..d85866476b0e557d9c751b9979ba581b
 +}
 diff --git a/desktop/src/skua.rs b/desktop/src/skua.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..bea366f726b7177b864aee1f8eb3726fe162d1fd
+index 0000000000000000000000000000000000000000..54bfa97874c4d9bc87bcb3040083594d031cde26
 --- /dev/null
 +++ b/desktop/src/skua.rs
-@@ -0,0 +1,585 @@
+@@ -0,0 +1,588 @@
 +//! Skua bridge: lets Skua (a C# bot client) drive the game through `ExternalInterface`, the
 +//! same way it drives the Flash ActiveX control, over two pipes:
 +//!
@@ -818,7 +895,10 @@ index 0000000000000000000000000000000000000000..bea366f726b7177b864aee1f8eb3726f
 +        let mut graphics = "auto".to_string();
 +        let mut words = args.iter().map(|a| a.to_string_lossy().to_string());
 +        while let Some(word) = words.next() {
-+            if let Some(value) = word.strip_prefix("--graphics=") {
++            if let Some(value) = word
++                .strip_prefix("--graphics=")
++                .or_else(|| word.strip_prefix("-g="))
++            {
 +                graphics = value.to_ascii_lowercase();
 +            } else if word == "--graphics" || word == "-g" {
 +                if let Some(value) = words.next() {

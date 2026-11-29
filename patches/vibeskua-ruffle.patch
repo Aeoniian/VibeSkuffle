@@ -1100,10 +1100,23 @@ index 0ab41d3f86ad8cd01e4123c9161ea4e5c9728b95..34db359424fedf64efa5852337b7a6bf
        <views:ApplicationOptionsView />
      </DataTemplate>
 diff --git a/Skua.App.Avalonia/App.axaml.cs b/Skua.App.Avalonia/App.axaml.cs
-index 84d8c8a8575f0220f8ea5eeed6cfa231622bc79a..fbe05591471333d72fcb58e5b76ffa701adcfeac 100644
+index 84d8c8a8575f0220f8ea5eeed6cfa231622bc79a..55734e5e5bd67b3a9b94d3f424bb8958866d12cb 100644
 --- a/Skua.App.Avalonia/App.axaml.cs
 +++ b/Skua.App.Avalonia/App.axaml.cs
-@@ -76,8 +76,9 @@ public partial class App : Application
+@@ -65,6 +65,12 @@ public partial class App : Application
+     [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+     public static extern bool PostMessage_Native(IntPtr hWnd, uint Msg, IntPtr wParam, IntPtr lParam);
+ 
++    internal const string EmbeddedGameWindowProperty = "VibeSkuffle.EmbeddedGameWindow";
++
++    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SetPropW", CharSet = System.Runtime.InteropServices.CharSet.Unicode, ExactSpelling = true)]
++    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
++    private static extern bool SetWindowProperty(IntPtr hwnd, string name, IntPtr value);
++
+     [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+     public struct RECT
+     {
+@@ -76,8 +82,9 @@ public partial class App : Application
  
      public static System.Threading.Mutex? AppMutex;
      public static string? HostInstanceId { get; private set; }
@@ -1115,7 +1128,7 @@ index 84d8c8a8575f0220f8ea5eeed6cfa231622bc79a..fbe05591471333d72fcb58e5b76ffa70
  
      public override void OnFrameworkInitializationCompleted()
      {
-@@ -98,7 +99,10 @@ public partial class App : Application
+@@ -98,7 +105,10 @@ public partial class App : Application
          services.AddSingleton(HotKeys.CreateHotKeys);
          services.AddSingleton<IHotKeyService, HotKeyService>();
          services.AddSingleton<ISoundService, SoundService>();
@@ -1127,7 +1140,7 @@ index 84d8c8a8575f0220f8ea5eeed6cfa231622bc79a..fbe05591471333d72fcb58e5b76ffa70
          services.AddSingleton<IScreenshotService, ScreenshotService>();
          services.AddSingleton<SkuaStartupHandler>();
          Skua.App.Avalonia.AppStartup.Services.AddSkuaMainAppViewModels(services);
-@@ -153,8 +157,6 @@ public partial class App : Application
+@@ -153,8 +163,6 @@ public partial class App : Application
              if (!string.IsNullOrWhiteSpace(safeInstanceId))
              {
                  HostInstanceId = safeInstanceId;
@@ -1136,7 +1149,15 @@ index 84d8c8a8575f0220f8ea5eeed6cfa231622bc79a..fbe05591471333d72fcb58e5b76ffa70
              }
              else HostInstanceId = null;
          }
-@@ -242,15 +244,21 @@ public partial class App : Application
+@@ -227,6 +235,7 @@ public partial class App : Application
+                         int exStyle = GetWindowLong_Native(childHwnd, -20);
+                         SetWindowLong_Native(childHwnd, -20, exStyle | 0x00000080); // WS_EX_TOOLWINDOW
+                         SetWindowPos_Native(childHwnd, IntPtr.Zero, -32000, -32000, 800, 600, 0x0040 | 0x0010 | 0x0004); // SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_NOZORDER
++                        SetWindowProperty(childHwnd, EmbeddedGameWindowProperty, new IntPtr(1));
+ 
+                         if (embedHwnd != 0)
+                         {
+@@ -242,15 +251,21 @@ public partial class App : Application
                          try
                          {
                              var parentProcess = System.Diagnostics.Process.GetProcessById(hostPid);
@@ -1158,7 +1179,7 @@ index 84d8c8a8575f0220f8ea5eeed6cfa231622bc79a..fbe05591471333d72fcb58e5b76ffa70
                          }
                          catch { }
                          try { System.Diagnostics.Process.GetCurrentProcess().Kill(); } catch { }
-@@ -336,6 +344,8 @@ public partial class App : Application
+@@ -336,6 +351,8 @@ public partial class App : Application
          AppDomain.CurrentDomain.UnhandledException += (_, e) =>
          {
              Exception ex = e.ExceptionObject as Exception ?? new Exception("Unknown unhandled exception.");
@@ -1167,7 +1188,7 @@ index 84d8c8a8575f0220f8ea5eeed6cfa231622bc79a..fbe05591471333d72fcb58e5b76ffa70
              ShowUnhandledException("AppDomain.CurrentDomain.UnhandledException", ex);
          };
  
-@@ -437,6 +447,9 @@ public partial class App : Application
+@@ -437,6 +454,9 @@ public partial class App : Application
          catch { }
      }
  
@@ -1177,7 +1198,7 @@ index 84d8c8a8575f0220f8ea5eeed6cfa231622bc79a..fbe05591471333d72fcb58e5b76ffa70
      private static void LogEmbeddedLifecycle(string eventName, string? details = null)
      {
          if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("VIBESKUA_EMBED")))
-@@ -461,6 +474,15 @@ public partial class App : Application
+@@ -461,6 +481,15 @@ public partial class App : Application
  
      private static void OnDesktopExit(object? sender, ControlledApplicationLifetimeExitEventArgs e)
      {
@@ -1716,15 +1737,16 @@ index 0000000000000000000000000000000000000000..16268344f2c2dc8cd24786c934f930f3
 +#endif
 diff --git a/Skua.App.Avalonia/Flash/RuffleFlashUtil.PlayerSettings.cs b/Skua.App.Avalonia/Flash/RuffleFlashUtil.PlayerSettings.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..adcef2365f088be064ef3c33a41c8af4a039f85c
+index 0000000000000000000000000000000000000000..2f98d17f0b6dce3bddbb79981ef696bf1c2b60d5
 --- /dev/null
 +++ b/Skua.App.Avalonia/Flash/RuffleFlashUtil.PlayerSettings.cs
-@@ -0,0 +1,292 @@
+@@ -0,0 +1,233 @@
 +namespace Skua.App.Avalonia.Flash;
 +
 +#if IS_WINDOWS
 +using Dispatcher = global::Avalonia.Threading.Dispatcher;
 +using Newtonsoft.Json.Linq;
++using Skua.Core.Services;
 +using System;
 +using System.Collections.Generic;
 +using System.Diagnostics;
@@ -1754,6 +1776,7 @@ index 0000000000000000000000000000000000000000..adcef2365f088be064ef3c33a41c8af4
 +
 +    private Timer? _settingsSync;
 +    private Timer? _graphicsRevert;
++    private string? _windowGraphics;
 +    private int _playerHellos;
 +    private DateTime _sharedSettingsStamp = DateTime.MinValue;
 +    private Dictionary<string, bool> _sharedSettings = new();
@@ -1887,33 +1910,34 @@ index 0000000000000000000000000000000000000000..adcef2365f088be064ef3c33a41c8af4
 +    }
 +
 +    /// <summary>
-+    /// The game's right-click menu asked for another graphics API: saved for this account in
-+    /// ruffle-options.txt (<c>account: --graphics ...</c>) and the game window restarted with it. The
-+    /// watchdog logs back in and starts the script again, as after any game window restart.
++    /// Switches this window's graphics API. Saved launches also persist it in ruffle-options.txt.
 +    /// </summary>
 +    private void ChooseGraphicsApi(string api)
 +    {
 +        if (api is not (ApiVulkan or ApiDx12 or ApiGl) || _disposed)
 +            return;
 +        string account = ThisAccount();
-+        if (account.Length == 0)
-+        {
-+            WinForms.MessageBox.Show("This window has no account to save the choice for.", "Graphics API",
-+                WinForms.MessageBoxButtons.OK, WinForms.MessageBoxIcon.Information);
-+            return;
-+        }
++        bool saveForAccount = account.Length > 0;
 +        if (CurrentPlayerSettings?.Graphics == api)
 +            return;
 +        var answer = WinForms.MessageBox.Show(
-+            $"Switch this account to {ApiName(api)}?\r\n\r\nIts game window restarts; it logs back in and starts its script again by itself.",
++            saveForAccount
++                ? $"Switch this account to {ApiName(api)}?\r\n\r\nThe game window restarts and resumes its saved login and script."
++                : $"Switch this window to {ApiName(api)}?\r\n\r\nThe game restarts. You may need to log in again. The choice lasts until you close this tab.",
 +            "Graphics API", WinForms.MessageBoxButtons.OKCancel, WinForms.MessageBoxIcon.Question);
 +        if (answer != WinForms.DialogResult.OK)
 +            return;
-+        string? before = AccountGraphics(account); // this account's own line, if it had one
++        string? before = _windowGraphics;
 +        string previous = CurrentPlayerSettings?.Graphics ?? "auto";
 +        try
 +        {
-+            SaveAccountGraphics(account, api);
++            if (saveForAccount)
++            {
++                before = RendererGraphicsOptions.Read(OptionsPath, account);
++                RendererGraphicsOptions.Write(OptionsPath, api, account);
++            }
++            else
++                _windowGraphics = api;
 +        }
 +        catch (Exception ex)
 +        {
@@ -1931,93 +1955,31 @@ index 0000000000000000000000000000000000000000..adcef2365f088be064ef3c33a41c8af4
 +                return;
 +            try
 +            {
-+                if (before is not null)
-+                    SaveAccountGraphics(account, before);
++                if (!saveForAccount)
++                    _windowGraphics = before;
 +                else
-+                    RemoveAccountGraphics(account);
++                    RendererGraphicsOptions.Write(OptionsPath, before, account);
 +            }
 +            catch { }
 +            HealthLog($" {ApiName(api)} graphics didn't start within 90 seconds; going back to {ApiName(before ?? previous)}.");
-+            Skua.Core.Services.VibeAlerts.Send(account, $"{ApiName(api)} graphics didn't work",
-+                $"The game didn't start with {ApiName(api)}, so this account went back to {ApiName(before ?? previous)}.",
-+                Skua.Core.Services.VibeAlerts.Level.Warning);
++            if (saveForAccount)
++                Skua.Core.Services.VibeAlerts.Send(account, $"{ApiName(api)} graphics didn't work",
++                    $"The game didn't start with {ApiName(api)}, so this account went back to {ApiName(before ?? previous)}.",
++                    Skua.Core.Services.VibeAlerts.Level.Warning);
 +            RestartGamePlayer();
 +        }), null, TimeSpan.FromSeconds(90), Timeout.InfiniteTimeSpan);
 +        RestartGamePlayer();
 +    }
 +
-+    private static string OptionsPath => Path.Combine(AppContext.BaseDirectory, "ruffle-options.txt");
-+
-+    private static int AccountGraphicsLine(List<string> lines, string account) => lines.FindIndex(raw =>
-+    {
-+        string line = raw.Trim();
-+        int colon = line.IndexOf(':');
-+        return colon > 0 && !line.StartsWith('#') && !line.StartsWith('-')
-+            && line[..colon].Trim().Equals(account, StringComparison.OrdinalIgnoreCase)
-+            && line[(colon + 1)..].TrimStart().StartsWith("--graphics", StringComparison.OrdinalIgnoreCase);
-+    });
-+
-+    /// <summary>The API on this account's own <c>--graphics</c> line, or null.</summary>
-+    private static string? AccountGraphics(string account)
-+    {
-+        try
-+        {
-+            List<string> lines = File.Exists(OptionsPath) ? File.ReadAllLines(OptionsPath).ToList() : new();
-+            int index = AccountGraphicsLine(lines, account);
-+            if (index < 0)
-+                return null;
-+            string[] parts = lines[index][(lines[index].IndexOf(':') + 1)..].Split(' ', StringSplitOptions.RemoveEmptyEntries);
-+            return parts.Length > 1 ? parts[1].ToLowerInvariant() : null;
-+        }
-+        catch
-+        {
-+            return null;
-+        }
-+    }
-+
-+    private static void RemoveAccountGraphics(string account)
-+    {
-+        List<string> lines = File.Exists(OptionsPath) ? File.ReadAllLines(OptionsPath).ToList() : new();
-+        int index = AccountGraphicsLine(lines, account);
-+        if (index < 0)
-+            return;
-+        lines.RemoveAt(index);
-+        WriteOptions(lines);
-+    }
-+
-+    private static void WriteOptions(List<string> lines)
-+    {
-+        string temp = OptionsPath + ".tmp";
-+        File.WriteAllLines(temp, lines);
-+        File.Move(temp, OptionsPath, true);
-+    }
-+
-+    /// <summary>Replaces this account's <c>--graphics</c> line in ruffle-options.txt, or adds one.</summary>
-+    private static void SaveAccountGraphics(string account, string api)
-+    {
-+        List<string> lines = File.Exists(OptionsPath) ? File.ReadAllLines(OptionsPath).ToList() : new();
-+        string entry = $"{account}: --graphics {api}";
-+        int index = AccountGraphicsLine(lines, account);
-+        if (index >= 0)
-+        {
-+            lines[index] = entry;
-+        }
-+        else
-+        {
-+            if (!lines.Any(l => l.Contains("right-click the game", StringComparison.OrdinalIgnoreCase)))
-+                lines.Add("# Graphics API per account (set by right-click the game -> Graphics API):");
-+            lines.Add(entry);
-+        }
-+        WriteOptions(lines);
-+    }
++    private static string OptionsPath => Path.Combine(AppContext.BaseDirectory, RendererGraphicsOptions.FileName);
 +}
 +#endif
 diff --git a/Skua.App.Avalonia/Flash/RuffleFlashUtil.cs b/Skua.App.Avalonia/Flash/RuffleFlashUtil.cs
 new file mode 100644
-index 0000000000000000000000000000000000000000..70206fc1306aea1b281a2487aa7dff6a883df5b3
+index 0000000000000000000000000000000000000000..8ecc940fd25ffc5f2a293d5c174f2502707b0a35
 --- /dev/null
 +++ b/Skua.App.Avalonia/Flash/RuffleFlashUtil.cs
-@@ -0,0 +1,1069 @@
+@@ -0,0 +1,1072 @@
 +using Skua.Core.Interfaces;
 +using System;
 +using System.Xml.Linq;
@@ -2031,6 +1993,7 @@ index 0000000000000000000000000000000000000000..70206fc1306aea1b281a2487aa7dff6a
 +using Newtonsoft.Json.Linq;
 +using Skua.Core.Flash;
 +using Skua.Core.Messaging;
++using Skua.Core.Services;
 +using Skua.Core.Utils;
 +using System.Collections.Concurrent;
 +using System.Collections.Generic;
@@ -2145,7 +2108,7 @@ index 0000000000000000000000000000000000000000..70206fc1306aea1b281a2487aa7dff6a
 +        startInfo.ArgumentList.Add(swfPath);
 +        startInfo.ArgumentList.Add("--skua-parent");
 +        startInfo.ArgumentList.Add(parent.ToInt64().ToString(CultureInfo.InvariantCulture));
-+        ApplyRuffleOptions(startInfo);
++        ApplyRuffleOptions(startInfo, _windowGraphics);
 +        // Read again at every start, so editing ruffle-options.txt takes effect with the next restart.
 +        _memoryLimitMb = startInfo.Environment.TryGetValue("SKUA_MEMORY_LIMIT_MB", out string? limit)
 +            && long.TryParse(limit, out long limitMb) && limitMb > 0 ? limitMb : 8192;
@@ -2672,11 +2635,6 @@ index 0000000000000000000000000000000000000000..70206fc1306aea1b281a2487aa7dff6a
 +    [DllImport("psapi.dll")]
 +    private static extern bool EmptyWorkingSet(IntPtr hProcess);
 +
-+    /// <summary>
-+    /// Extra options for the game player from <c>ruffle-options.txt</c> next to VibeSkuffle.exe:
-+    /// lines starting with "-" are command-line options (e.g. <c>--graphics dx12</c>), lines with
-+    /// "=" are environment variables (e.g. <c>RUFFLE_GPU_BLOCK_MB=4-16</c>); "#" starts a comment.
-+    /// </summary>
 +    /// <summary>The account this client logs in with (-u / --user), lower case, or "".</summary>
 +    private static string ThisAccount()
 +    {
@@ -2687,18 +2645,17 @@ index 0000000000000000000000000000000000000000..70206fc1306aea1b281a2487aa7dff6a
 +        return "";
 +    }
 +
-+    private static void ApplyRuffleOptions(ProcessStartInfo startInfo)
++    /// <summary>Applies shared and per-account player options, then the current tab's graphics override.</summary>
++    private static void ApplyRuffleOptions(ProcessStartInfo startInfo, string? windowGraphics = null)
 +    {
-+        string path = Path.Combine(AppContext.BaseDirectory, "ruffle-options.txt");
-+        if (!File.Exists(path))
-+            return;
 +        // Command-line options by their flag (e.g. "--graphics"): an account's own line wins over a
 +        // line for everyone, wherever it is in the file, and a later line wins over an earlier one of
 +        // the same kind, so the player never gets the same option twice.
 +        var options = new List<(string Flag, string[] Parts, bool Account)>();
 +        try
 +        {
-+            foreach (string raw in File.ReadAllLines(path))
++            string accountName = ThisAccount();
++            foreach (string raw in RendererGraphicsOptions.ReadLines(OptionsPath))
 +            {
 +                string line = raw.Trim();
 +                if (line.Length == 0 || line.StartsWith('#'))
@@ -2709,7 +2666,7 @@ index 0000000000000000000000000000000000000000..70206fc1306aea1b281a2487aa7dff6a
 +                int equals = line.IndexOf('=');
 +                if (!line.StartsWith('-') && colon > 0 && (equals < 0 || colon < equals))
 +                {
-+                    if (!line[..colon].Trim().Equals(ThisAccount(), StringComparison.OrdinalIgnoreCase))
++                    if (!line[..colon].Trim().Equals(accountName, StringComparison.OrdinalIgnoreCase))
 +                        continue;
 +                    line = line[(colon + 1)..].Trim();
 +                    if (line.Length == 0)
@@ -2718,8 +2675,10 @@ index 0000000000000000000000000000000000000000..70206fc1306aea1b281a2487aa7dff6a
 +                }
 +                if (line.StartsWith('-'))
 +                {
-+                    string[] parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
++                    string[] parts = line.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
 +                    string flag = parts[0].Split('=')[0];
++                    if (flag == "-g")
++                        flag = "--graphics";
 +                    int existing = options.FindIndex(o => o.Flag == flag);
 +                    if (existing < 0)
 +                        options.Add((flag, parts, account));
@@ -2740,9 +2699,15 @@ index 0000000000000000000000000000000000000000..70206fc1306aea1b281a2487aa7dff6a
 +        {
 +            Trace.WriteLine($"ruffle-options.txt: {ex.Message}");
 +        }
-+        foreach ((_, string[] parts, _) in options)
-+            foreach (string part in parts)
-+                startInfo.ArgumentList.Add(part);
++        foreach ((string flag, string[] parts, _) in options)
++            if (windowGraphics is null || flag != "--graphics")
++                foreach (string part in parts)
++                    startInfo.ArgumentList.Add(part);
++        if (windowGraphics is not null)
++        {
++            startInfo.ArgumentList.Add("--graphics");
++            startInfo.ArgumentList.Add(windowGraphics);
++        }
 +    }
 +
 +    private bool Send(Session session, JObject message)
@@ -6488,7 +6453,7 @@ index 0000000000000000000000000000000000000000..a56852cc030a5d83bdde159a16484098
 +    }
 +}
 diff --git a/Skua.App.Avalonia/Views/TabbedHostWindow.axaml b/Skua.App.Avalonia/Views/TabbedHostWindow.axaml
-index 4d7fbdea9fa38059f8770b16a4894debad70938b..a263bd588dcbffa30dc56ebf81a60203406561e2 100644
+index 4d7fbdea9fa38059f8770b16a4894debad70938b..4ecd90d896468a9e7dcb9df83d389bc63aa87e01 100644
 --- a/Skua.App.Avalonia/Views/TabbedHostWindow.axaml
 +++ b/Skua.App.Avalonia/Views/TabbedHostWindow.axaml
 @@ -7,17 +7,17 @@
@@ -6601,7 +6566,7 @@ index 4d7fbdea9fa38059f8770b16a4894debad70938b..a263bd588dcbffa30dc56ebf81a60203
                                          <MenuItem.Icon>
                                              <materialIcons:MaterialIcon Kind="Broadcast" Width="14" Height="14" />
                                          </MenuItem.Icon>
-@@ -491,39 +518,50 @@
+@@ -491,43 +518,58 @@
                          </StackPanel>
                      </Border>
  
@@ -6665,12 +6630,21 @@ index 4d7fbdea9fa38059f8770b16a4894debad70938b..a263bd588dcbffa30dc56ebf81a60203
 +
          <!-- Game Instance Host Container -->
 -        <Grid Grid.Row="2" Background="{DynamicResource SkuaPageBrush}">
+-            <StackPanel x:Name="LoadingIndicator" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.7">
 +        <Grid Grid.Row="3" Background="{DynamicResource SkuaPageBrush}">
-             <StackPanel x:Name="LoadingIndicator" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.7">
++            <StackPanel x:Name="LoadingIndicator" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.7">
                  <TextBlock Text="Loading Game Instance..." Foreground="{DynamicResource SkuaTextBrush}" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,6" />
                  <TextBlock Text="Please wait while the game client initializes" Foreground="{DynamicResource SkuaMutedTextBrush}" FontSize="12" HorizontalAlignment="Center" />
+             </StackPanel>
++            <StackPanel x:Name="StartupTimeoutIndicator" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center">
++                <TextBlock Text="Game window is taking too long to open" Foreground="{DynamicResource SkuaTextBrush}" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,6" />
++                <TextBlock Text="If it stays blank, close this tab and launch it again." Foreground="{DynamicResource SkuaMutedTextBrush}" FontSize="12" HorizontalAlignment="Center" />
++            </StackPanel>
+             <Border x:Name="HostContainer" Background="Transparent" />
+         </Grid>
+     </Grid>
 diff --git a/Skua.App.Avalonia/Views/TabbedHostWindow.axaml.cs b/Skua.App.Avalonia/Views/TabbedHostWindow.axaml.cs
-index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d29007bf85839 100644
+index 0a7d2a6527676be6a3137d250a9b01c05083c243..1012344fda8caffdbb735290a4eb48b9c050cece 100644
 --- a/Skua.App.Avalonia/Views/TabbedHostWindow.axaml.cs
 +++ b/Skua.App.Avalonia/Views/TabbedHostWindow.axaml.cs
 @@ -52,6 +52,11 @@ public partial class TabbedHostWindow : Window
@@ -6685,7 +6659,22 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
      [DllImport("user32.dll", SetLastError = true)]
      public static extern bool MoveWindow(IntPtr hWnd, int X, int Y, int nWidth, int nHeight, bool bRepaint);
  
-@@ -248,7 +253,21 @@ public partial class TabbedHostWindow : Window
+@@ -128,6 +133,9 @@ public partial class TabbedHostWindow : Window
+     [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+     public static extern int GetWindowText(IntPtr hWnd, System.Text.StringBuilder lpString, int nMaxCount);
+ 
++    [DllImport("user32.dll", EntryPoint = "GetPropW", CharSet = CharSet.Unicode, ExactSpelling = true)]
++    private static extern IntPtr GetProp(IntPtr hWnd, string name);
++
+     [DllImport("user32.dll")]
+     public static extern IntPtr GetForegroundWindow();
+ 
+@@ -244,11 +252,26 @@ public partial class TabbedHostWindow : Window
+     {
+         public Process Process { get; set; } = null!;
+         public IntPtr ChildHwnd { get; set; } = IntPtr.Zero;
++        public bool StartupTimedOut { get; set; }
+         public string? Username { get; set; }
          public Action<bool>? LaunchCompletion { get; set; }
          public FileStream? AccountReservation { get; set; }
          public bool IsThrottled { get; set; } = false;
@@ -6707,7 +6696,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
      }
  
      private static FileStream? TryAcquireAccountReservation(string username)
-@@ -277,7 +296,7 @@ public partial class TabbedHostWindow : Window
+@@ -277,7 +300,7 @@ public partial class TabbedHostWindow : Window
          }
          catch (UnauthorizedAccessException ex)
          {
@@ -6716,7 +6705,32 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
              return null;
          }
      }
-@@ -406,10 +425,16 @@ public partial class TabbedHostWindow : Window
+@@ -327,6 +350,7 @@ public partial class TabbedHostWindow : Window
+ 
+     private Queue<Action> _spawnQueue = new Queue<Action>();
+     private bool _isSpawning = false;
++    private TabInfo? _spawningTab;
+     private readonly List<(string Username, string DisplayName)> _quickLaunchAccounts = new();
+     private readonly List<GroupData> _quickLaunchGroups = new();
+     private readonly HashSet<string> _quickLaunchSelection = new(StringComparer.OrdinalIgnoreCase);
+@@ -364,6 +388,16 @@ public partial class TabbedHostWindow : Window
+         }
+     }
+ 
++    private void ReleaseSpawnSlot(TabInfo info)
++    {
++        if (_spawningTab != info)
++            return;
++
++        _spawningTab = null;
++        _isSpawning = false;
++        ProcessNextSpawn();
++    }
++
+     private void RecordClientLocation(int pid, ArmyClientLocation location)
+     {
+         _latestClientLocations[pid] = location;
+@@ -406,10 +440,16 @@ public partial class TabbedHostWindow : Window
      {
          _initialArgs = initialArgs ?? Array.Empty<string>();
          InitializeComponent();
@@ -6734,7 +6748,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
          MainTitleBar.TitleText = Title;
  
          try
-@@ -434,8 +459,7 @@ public partial class TabbedHostWindow : Window
+@@ -434,8 +474,7 @@ public partial class TabbedHostWindow : Window
          catch { }
  
          var options = Ioc.Default.GetRequiredService<IScriptOption>();
@@ -6744,7 +6758,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
          // ShowFPS reads ui.mcFPS.visible from Flash, which the host doesn't have, so the host keeps this toggle's state itself.
          MenuShowFps.PropertyChanged += (s, e) =>
          {
-@@ -508,6 +532,15 @@ public partial class TabbedHostWindow : Window
+@@ -508,6 +547,15 @@ public partial class TabbedHostWindow : Window
          titleSyncTimer.Tick += (s, e) => SyncTabTitles();
          titleSyncTimer.Start();
  
@@ -6760,7 +6774,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
          GridViewBorder.PointerEntered += GridViewBorder_PointerEntered;
          GridViewBorder.PointerExited += GridViewBorder_PointerExited;
          GlobeBorder.PointerEntered += GlobeBorder_PointerEntered;
-@@ -612,7 +645,7 @@ public partial class TabbedHostWindow : Window
+@@ -612,7 +660,7 @@ public partial class TabbedHostWindow : Window
  
                          if (tab.Header is StackPanel headerPanel)
                          {
@@ -6769,7 +6783,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
                              var editBox = headerPanel.Children.OfType<TextBox>().FirstOrDefault();
                              if (titleBlock != null && (titleBlock.Text.StartsWith("User ") || titleBlock.Text.StartsWith("Skua ") || titleBlock.Text != username))
                              {
-@@ -634,6 +667,8 @@ public partial class TabbedHostWindow : Window
+@@ -634,6 +682,8 @@ public partial class TabbedHostWindow : Window
          if (_hostHwnd != IntPtr.Zero)
          {
              HotKeys.HostHwnd = _hostHwnd;
@@ -6778,7 +6792,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
              _subclassProc = HostWindowSubclassProc;
              SetWindowSubclass(_hostHwnd, _subclassProc, 1, IntPtr.Zero);
  
-@@ -768,6 +803,21 @@ public partial class TabbedHostWindow : Window
+@@ -768,6 +818,21 @@ public partial class TabbedHostWindow : Window
              }
          }
  
@@ -6800,7 +6814,15 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
          if (uMsg == WM_SKUA_CHILD_READY)
          {
              IntPtr childHwnd = wParam;
-@@ -851,6 +901,8 @@ public partial class TabbedHostWindow : Window
+@@ -837,6 +902,7 @@ public partial class TabbedHostWindow : Window
+         if (info.ChildHwnd != IntPtr.Zero) return;
+ 
+         info.ChildHwnd = childHwnd;
++        info.StartupTimedOut = false;
+         if (info.Process != null)
+             HotKeys.RegisterSkuaPid((uint)info.Process.Id);
+         if (HotKeys.ActiveChildHwnd == IntPtr.Zero)
+@@ -851,6 +917,8 @@ public partial class TabbedHostWindow : Window
          {
              PostMessage(childHwnd, WM_SKUA_GRIDVIEW, new IntPtr(1), IntPtr.Zero);
          }
@@ -6809,7 +6831,17 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
  
          // The tab re-applies it after it logs in (ScriptOption), so sending it before login is enough.
          if (MenuShowFps.IsChecked)
-@@ -923,6 +975,8 @@ public partial class TabbedHostWindow : Window
+@@ -859,8 +927,7 @@ public partial class TabbedHostWindow : Window
+         DoReposition();
+         KeepGameWindowsBelowHostWindows();
+ 
+-        _isSpawning = false;
+-        ProcessNextSpawn();
++        ReleaseSpawnSlot(info);
+     }
+ 
+     /// <summary>
+@@ -923,6 +990,8 @@ public partial class TabbedHostWindow : Window
  
      private void OnWindowClosing(object? sender, WindowClosingEventArgs e)
      {
@@ -6818,7 +6850,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
          _isClosing = true;
          if (_foregroundHook != IntPtr.Zero)
          {
-@@ -1148,6 +1202,80 @@ public partial class TabbedHostWindow : Window
+@@ -1148,6 +1217,80 @@ public partial class TabbedHostWindow : Window
      private const int WM_SKUA_JUMP_MAP = 0x0400 + 449;
      private const int WM_SKUA_SET_OPTION = 0x0400 + 450;
      private const int WM_SKUA_THROTTLE = 0x0400 + 452;
@@ -6899,7 +6931,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
      private const int WM_SKUA_LOAD_SCRIPT = 0x0400 + 453;
      private const int WM_SKUA_ARMY_SCHEDULER = 0x0400 + 454;
      private const int WM_SKUA_ARMY_SCHEDULER_STOP = 0x0400 + 455;
-@@ -1224,6 +1352,23 @@ public partial class TabbedHostWindow : Window
+@@ -1224,6 +1367,23 @@ public partial class TabbedHostWindow : Window
  
      private bool _ignoreSelectionChange = false;
  
@@ -6923,7 +6955,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
      public void EnterGridView()
      {
          if (_tabs.Count <= 1 || _isTogglingGridView) return;
-@@ -1299,6 +1444,87 @@ public partial class TabbedHostWindow : Window
+@@ -1299,6 +1459,87 @@ public partial class TabbedHostWindow : Window
          }
      }
  
@@ -7011,7 +7043,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
      private void GridViewBorder_PointerPressed(object? sender, PointerPressedEventArgs e)
      {
          e.Handled = true;
-@@ -1479,13 +1705,17 @@ public partial class TabbedHostWindow : Window
+@@ -1479,13 +1720,17 @@ public partial class TabbedHostWindow : Window
                      }
                      catch (Exception ex)
                      {
@@ -7031,7 +7063,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
              }
  
              if (launchArguments.Count == 0)
-@@ -1509,7 +1739,7 @@ public partial class TabbedHostWindow : Window
+@@ -1509,7 +1754,7 @@ public partial class TabbedHostWindow : Window
                  || executablePath.EndsWith("dotnet", StringComparison.OrdinalIgnoreCase))
              {
                  startInfo.FileName = executablePath;
@@ -7040,7 +7072,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
              }
              else
              {
-@@ -1687,7 +1917,7 @@ public partial class TabbedHostWindow : Window
+@@ -1687,7 +1932,7 @@ public partial class TabbedHostWindow : Window
              LaunchAccountBatch(_quickLaunchFailed.ToArray());
      }
  
@@ -7049,7 +7081,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
      {
          List<string> accounts = usernames
              .Where(username => !string.IsNullOrWhiteSpace(username))
-@@ -1774,7 +2004,7 @@ public partial class TabbedHostWindow : Window
+@@ -1774,7 +2019,7 @@ public partial class TabbedHostWindow : Window
  
                  _quickLaunchPending.Add(username);
                  _quickLaunchPendingCallbacks[username] = [batchCompletion];
@@ -7058,7 +7090,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
              }
              UpdateQuickLaunchStatuses();
              UpdateQuickLaunchBatchProgress();
-@@ -2468,18 +2698,23 @@ public partial class TabbedHostWindow : Window
+@@ -2468,18 +2713,23 @@ public partial class TabbedHostWindow : Window
          string originalHeader = menuItem?.Header?.ToString() ?? "Login All Clients";
          if (menuItem != null) menuItem.IsEnabled = false;
  
@@ -7092,7 +7124,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
          }
  
          if (menuItem != null)
-@@ -3279,6 +3514,11 @@ public partial class TabbedHostWindow : Window
+@@ -3279,6 +3529,11 @@ public partial class TabbedHostWindow : Window
  
      private void UpdateGridViewBorderColor()
      {
@@ -7104,7 +7136,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
          if (_isGridViewEnabled)
          {
              GridViewBorder[!Border.BackgroundProperty] = new global::Avalonia.Markup.Xaml.MarkupExtensions.DynamicResourceExtension("SkuaSelectionBrush");
-@@ -3428,6 +3668,23 @@ public partial class TabbedHostWindow : Window
+@@ -3428,6 +3683,23 @@ public partial class TabbedHostWindow : Window
          }, DispatcherPriority.Render);
      }
  
@@ -7128,7 +7160,17 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
      private void DoReposition()
      {
          if (!IsLoaded || _isClosing || _isDraggingWindow) return;
-@@ -3460,9 +3717,19 @@ public partial class TabbedHostWindow : Window
+@@ -3456,13 +3728,28 @@ public partial class TabbedHostWindow : Window
+                 }
+             }
+ 
+-            if (!_isGridViewEnabled && selectedTab == null) return;
++            if (!_isGridViewEnabled && selectedTab == null)
++            {
++                LoadingIndicator.IsVisible = false;
++                StartupTimeoutIndicator.IsVisible = false;
++                return;
++            }
  
              if (WindowState == WindowState.Minimized || !IsVisible)
              {
@@ -7151,7 +7193,34 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
                  return;
              }
  
-@@ -3519,26 +3786,27 @@ public partial class TabbedHostWindow : Window
+@@ -3502,43 +3789,43 @@ public partial class TabbedHostWindow : Window
+                 .Where(v => v.ChildHwnd != IntPtr.Zero)
+                 .ToList();
+ 
+-            bool isLoading = false;
+-            if (_isGridViewEnabled)
+-            {
+-                isLoading = _tabs.Values.Any(v => v.ChildHwnd == IntPtr.Zero);
+-            }
+-            else
+-            {
+-                if (selectedTab != null && _tabs.TryGetValue(selectedTab, out TabInfo? activeInfo) && activeInfo.ChildHwnd == IntPtr.Zero)
+-                    isLoading = true;
+-            }
+-            if (LoadingIndicator != null) LoadingIndicator.IsVisible = isLoading;
++            TabInfo? selectedInfo = selectedTab != null ? _tabs.GetValueOrDefault(selectedTab) : null;
++            bool selectedPending = selectedInfo is { ChildHwnd: var hwnd } && hwnd == IntPtr.Zero;
++            bool showStartupTimeout = _isGridViewEnabled
++                ? activeWindows.Count == 0 && _tabs.Values.Any(v => v.StartupTimedOut)
++                    && !_tabs.Values.Any(v => !v.StartupTimedOut && v.ChildHwnd == IntPtr.Zero)
++                : selectedPending && selectedInfo!.StartupTimedOut;
++            StartupTimeoutIndicator.IsVisible = showStartupTimeout;
++            LoadingIndicator.IsVisible = !showStartupTimeout && (_isGridViewEnabled
++                ? activeWindows.Count == 0 && _tabs.Count > 0
++                : selectedPending);
+ 
+             if (activeWindows.Count == 0) return;
+ 
              if (_isGridViewEnabled)
              {
                  int n = activeWindows.Count;
@@ -7190,7 +7259,14 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
                      if (activeWindows[i].IsThrottled)
                      {
                          activeWindows[i].IsThrottled = false;
-@@ -3566,23 +3834,26 @@ public partial class TabbedHostWindow : Window
+@@ -3560,29 +3847,32 @@ public partial class TabbedHostWindow : Window
+                 {
+                     activeChildHwnd = activeInfo.ChildHwnd;
+                 }
+-                if (activeChildHwnd == IntPtr.Zero && _tabs.Count > 0)
++                if (activeInfo == null && _tabs.Count > 0)
+                 {
+                     activeChildHwnd = _tabs.Values.FirstOrDefault(t => t.ChildHwnd != IntPtr.Zero)?.ChildHwnd ?? IntPtr.Zero;
                  }
                  HotKeys.ActiveChildHwnd = activeChildHwnd;
  
@@ -7223,7 +7299,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
                      if (activeInfo != null && activeInfo.IsThrottled)
                      {
                          activeInfo.IsThrottled = false;
-@@ -3597,6 +3868,8 @@ public partial class TabbedHostWindow : Window
+@@ -3597,6 +3887,8 @@ public partial class TabbedHostWindow : Window
                      TabInfo info = kvp.Value;
                      if (info.ChildHwnd == IntPtr.Zero) continue;
  
@@ -7232,7 +7308,83 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
                      if (!info.IsThrottled)
                      {
                          info.IsThrottled = true;
-@@ -3724,6 +3997,86 @@ public partial class TabbedHostWindow : Window
+@@ -3632,24 +3924,48 @@ public partial class TabbedHostWindow : Window
+         EnumWindows((hWnd, lParam) =>
+         {
+             GetWindowThreadProcessId(hWnd, out uint pid);
+-            if ((int)pid == processId)
++            if ((int)pid == processId && IsWindowVisible(hWnd) && GetProp(hWnd, App.EmbeddedGameWindowProperty) != IntPtr.Zero)
+             {
+-                System.Text.StringBuilder sb = new(256);
+-                GetWindowText(hWnd, sb, sb.Capacity);
+-                string title = sb.ToString();
+-
+-                // Match WPF exactly: just check if it's visible and belongs to the process.
+-                if (IsWindowVisible(hWnd))
+-                {
+-                    result = hWnd;
+-                    return false;
+-                }
++                result = hWnd;
++                return false;
+             }
+             return true;
+         }, IntPtr.Zero);
+         return result;
+     }
+ 
++    // Keep watching late windows after giving the next queued launch its turn.
++    private async Task WaitForChildWindowAsync(TabItem tab, TabInfo info)
++    {
++        Process process = info.Process;
++        int pid = process.Id;
++        Stopwatch elapsed = Stopwatch.StartNew();
++        while (true)
++        {
++            await Task.Delay(100);
++            if (_isClosing || !_tabs.ContainsKey(tab) || info.ChildHwnd != IntPtr.Zero || process.HasExited)
++                return;
++
++            IntPtr hwnd = FindWindowByProcessId(pid);
++            if (hwnd != IntPtr.Zero)
++            {
++                AttachChildWindow(info, hwnd);
++                return;
++            }
++
++            if (elapsed.Elapsed >= TimeSpan.FromSeconds(30))
++                break;
++            if (elapsed.Elapsed >= TimeSpan.FromSeconds(6))
++                ReleaseSpawnSlot(info);
++        }
++
++        info.StartupTimedOut = true;
++        CompleteTabLaunch(info, false);
++        Trace.WriteLine($"Game client process {pid} did not open a window within 30 seconds.");
++        ScheduleReposition();
++        ReleaseSpawnSlot(info);
++    }
++
+     #region Tab Management
+ 
+     private void CloseTab(TabItem tab)
+@@ -3661,6 +3977,7 @@ public partial class TabbedHostWindow : Window
+         {
+             CompleteTabLaunch(info, false);
+             _tabs.Remove(tab);
++            ReleaseSpawnSlot(info);
+             Task.Run(() =>
+             {
+                 try
+@@ -3681,6 +3998,7 @@ public partial class TabbedHostWindow : Window
+         }
+         InstancesTabControl.Items.Remove(tab);
+         UpdateTabScrollButtons();
++        ScheduleReposition();
+ 
+         if (_tabs.Count == 0 || !InstancesTabControl.Items.OfType<TabItem>().Any())
+         {
+@@ -3724,6 +4042,86 @@ public partial class TabbedHostWindow : Window
              InstancesTabControl.SelectedItem = remaining;
      }
  
@@ -7319,7 +7471,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
      public void AddNewInstance(string rawArgs)
      {
          AddNewInstance(ParseRawCommandLine(rawArgs));
-@@ -3737,7 +4090,7 @@ public partial class TabbedHostWindow : Window
+@@ -3737,7 +4135,7 @@ public partial class TabbedHostWindow : Window
          var currentTitles = InstancesTabControl.Items.OfType<TabItem>()
              .Select(t => t.Header as StackPanel)
              .Where(p => p != null)
@@ -7328,7 +7480,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
              .Where(t => t != null && (t.StartsWith("User ") || t.StartsWith("Skua ")))
              .Select(t =>
              {
-@@ -3835,32 +4188,46 @@ public partial class TabbedHostWindow : Window
+@@ -3835,32 +4233,46 @@ public partial class TabbedHostWindow : Window
              CornerRadius = new CornerRadius(9),
              VerticalAlignment = VerticalAlignment.Center
          };
@@ -7393,16 +7545,17 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
          Action closeEditMode = () =>
          {
              if (!editTitle.IsVisible) return;
-@@ -3923,6 +4290,8 @@ public partial class TabbedHostWindow : Window
+@@ -3923,6 +4335,9 @@ public partial class TabbedHostWindow : Window
          }, DispatcherPriority.Background);
  
          _tabs[newTab] = info;
++        ScheduleReposition();
 +        RestoreTabOrder();
 +        RequestGridViewForBatch(clientArgs);
  
          EnqueueSpawn(() =>
          {
-@@ -3941,7 +4310,7 @@ public partial class TabbedHostWindow : Window
+@@ -3941,7 +4356,7 @@ public partial class TabbedHostWindow : Window
              if (exePath.EndsWith("dotnet.exe", StringComparison.OrdinalIgnoreCase) || exePath.EndsWith("dotnet", StringComparison.OrdinalIgnoreCase))
              {
                  p.StartInfo.FileName = exePath;
@@ -7411,7 +7564,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
              }
              else
              {
-@@ -3972,7 +4341,20 @@ public partial class TabbedHostWindow : Window
+@@ -3972,7 +4387,20 @@ public partial class TabbedHostWindow : Window
                      info.AccountReservation?.Dispose();
                      info.AccountReservation = null;
                      if (!_isClosing)
@@ -7432,7 +7585,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
                      UpdateQuickLaunchStatuses();
                  });
              };
-@@ -3999,35 +4381,9 @@ public partial class TabbedHostWindow : Window
+@@ -3999,79 +4427,13 @@ public partial class TabbedHostWindow : Window
              }
  
              info.Process = p;
@@ -7465,13 +7618,59 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
 -                    AssignProcessToJobObject(_childJobHandle, p.Handle);
 -            }
 -            catch { }
++            _spawningTab = info;
 +            // No kill-on-close job object any more: it killed every client the instant the host crashed,
 +            // before they could start themselves again (HostCrashRecovery). Clients still close themselves
 +            // when the host goes away, and their game windows close with them.
              HotKeys.RegisterSkuaPid((uint)p.Id);
  
-             int pid = p.Id;
-@@ -4091,6 +4447,26 @@ public partial class TabbedHostWindow : Window
+-            int pid = p.Id;
+-            Task.Run(async () =>
+-            {
+-                bool childWindowFound = false;
+-
+-                for (int attempt = 0; attempt < 120 && !p.HasExited && info.ChildHwnd == IntPtr.Zero && !_isClosing; attempt++)
+-                {
+-                    await Task.Delay(50);
+-
+-                    if (info.ChildHwnd != IntPtr.Zero)
+-                    {
+-                        childWindowFound = true;
+-                        break;
+-                    }
+-
+-                    IntPtr childHwnd = FindWindowByProcessId(pid);
+-                    if (childHwnd != IntPtr.Zero)
+-                    {
+-                        childWindowFound = true;
+-                        Dispatcher.UIThread.Post(() =>
+-                        {
+-                            if (!_isClosing && info.ChildHwnd == IntPtr.Zero)
+-                                AttachChildWindow(info, childHwnd);
+-                        });
+-                        break;
+-                    }
+-                }
+-
+-                // AttachChildWindow advances the spawn queue itself. Do not advance it again
+-                // when a window was found but its UI-thread attachment has not run yet.
+-                if (!childWindowFound && info.ChildHwnd == IntPtr.Zero)
+-                {
+-                    Dispatcher.UIThread.Post(() =>
+-                    {
+-                        if (info.ChildHwnd == IntPtr.Zero)
+-                        {
+-                            _isSpawning = false;
+-                            ProcessNextSpawn();
+-                        }
+-                    });
+-                }
+-            });
++            _ = WaitForChildWindowAsync(newTab, info);
+         });
+ 
+         #region Tab Interactions
+@@ -4091,6 +4453,26 @@ public partial class TabbedHostWindow : Window
          ContextMenu ctx = new ContextMenu();
          MenuItem closeItem = new MenuItem { Header = "Close Tab" };
          closeItem.Click += (s, ev) => CloseTab(newTab);
@@ -7498,7 +7697,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
          MenuItem closeOthersItem = new MenuItem { Header = "Close Other Tabs" };
          closeOthersItem.Click += (s, ev) =>
          {
-@@ -4104,6 +4480,21 @@ public partial class TabbedHostWindow : Window
+@@ -4104,6 +4486,21 @@ public partial class TabbedHostWindow : Window
              var toRemove = InstancesTabControl.Items.OfType<TabItem>().Where((t, i) => i > idx && t.Header is StackPanel).ToList();
              foreach (var tab in toRemove) CloseTab(tab);
          };
@@ -7520,7 +7719,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
          ctx.Items.Add(closeItem);
          ctx.Items.Add(closeOthersItem);
          ctx.Items.Add(closeRightItem);
-@@ -4130,7 +4521,16 @@ public partial class TabbedHostWindow : Window
+@@ -4130,7 +4527,16 @@ public partial class TabbedHostWindow : Window
  
          Point startPoint = new Point();
          PointerPressedEventArgs? dragStartEvent = null;
@@ -7538,7 +7737,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
          {
              var prop = ev.GetCurrentPoint(headerPanel).Properties;
              if (prop.IsRightButtonPressed)
-@@ -4144,21 +4544,7 @@ public partial class TabbedHostWindow : Window
+@@ -4144,21 +4550,7 @@ public partial class TabbedHostWindow : Window
  
              startPoint = ev.GetPosition(null);
              dragStartEvent = ev;
@@ -7561,7 +7760,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
              ev.Handled = true;
          };
  
-@@ -4174,8 +4560,8 @@ public partial class TabbedHostWindow : Window
+@@ -4174,8 +4566,8 @@ public partial class TabbedHostWindow : Window
  
          headerPanel.PointerMoved += async (s, ev) =>
          {
@@ -7572,7 +7771,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
              if (ev.GetCurrentPoint(null).Properties.IsLeftButtonPressed)
              {
                  Point mousePos = ev.GetPosition(null);
-@@ -4185,19 +4571,57 @@ public partial class TabbedHostWindow : Window
+@@ -4185,19 +4577,57 @@ public partial class TabbedHostWindow : Window
                      dragStartEvent = null;
                      DataTransfer dragData = new();
                      dragData.Add(DataTransferItem.Create(TabItemDataFormat, newTab));
@@ -7634,7 +7833,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
              }
          });
  
-@@ -4205,6 +4629,46 @@ public partial class TabbedHostWindow : Window
+@@ -4205,6 +4635,46 @@ public partial class TabbedHostWindow : Window
          return true;
      }
  
@@ -7681,7 +7880,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
      #region Group Assignment Helper
  
      private string? GetProcessLoggedInUsername(TabInfo? info)
-@@ -4511,7 +4975,23 @@ public partial class TabbedHostWindow : Window
+@@ -4511,7 +4981,23 @@ public partial class TabbedHostWindow : Window
          });
      }
  
@@ -7706,7 +7905,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
      {
          Dispatcher.UIThread.Post(() =>
          {
-@@ -4526,9 +5006,10 @@ public partial class TabbedHostWindow : Window
+@@ -4526,9 +5012,10 @@ public partial class TabbedHostWindow : Window
              settings.ReloadSettings();
              Dictionary<string, AccountData>? accs = settings.Get<Dictionary<string, AccountData>>("ManagedAccounts");
              string pass = password ?? string.Empty;
@@ -7719,7 +7918,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
              }
              if (!string.IsNullOrEmpty(pass) && pass.StartsWith("enc:"))
              {
-@@ -4540,8 +5021,13 @@ public partial class TabbedHostWindow : Window
+@@ -4540,8 +5027,13 @@ public partial class TabbedHostWindow : Window
              }
              string srv = !string.IsNullOrEmpty(server) ? server : (settings.Get("LastServer", "Twilly") ?? "Twilly");
  
@@ -7735,7 +7934,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
          });
      }
  
-@@ -4555,7 +5041,7 @@ public partial class TabbedHostWindow : Window
+@@ -4555,7 +5047,7 @@ public partial class TabbedHostWindow : Window
              GroupData? group = groups.FirstOrDefault(item =>
                  string.Equals(item.Name, groupName, StringComparison.OrdinalIgnoreCase));
              if (group?.Accounts != null)
@@ -7744,7 +7943,7 @@ index 0a7d2a6527676be6a3137d250a9b01c05083c243..d3e852d395a65a87de74ecb8b27d2900
          });
      }
  
-@@ -4775,4 +5261,4 @@ public partial class TabbedHostWindow : Window
+@@ -4775,4 +5267,4 @@ public partial class TabbedHostWindow : Window
      #endregion Remote Control Gateway Helpers
  
      #endregion Tab Management
@@ -12320,6 +12519,127 @@ index 0000000000000000000000000000000000000000..75e29ff5df72cbe95e479627ea4e9b04
 +        return manifest;
 +    }
 +}
+diff --git a/Skua.Core/Services/RendererGraphicsOptions.cs b/Skua.Core/Services/RendererGraphicsOptions.cs
+new file mode 100644
+index 0000000000000000000000000000000000000000..a3ba2884a3e3878da4b8c471e3a088801e753f7c
+--- /dev/null
++++ b/Skua.Core/Services/RendererGraphicsOptions.cs
+@@ -0,0 +1,115 @@
++using System.Security.Cryptography;
++using System.Text;
++using System.Text.RegularExpressions;
++
++namespace Skua.Core.Services;
++
++/// <summary>Reads and updates graphics switches shared by the Manager and game windows.</summary>
++public static class RendererGraphicsOptions
++{
++    public const string FileName = "ruffle-options.txt";
++
++    private static readonly Regex GraphicsSwitch = new(@"^(?:--graphics|-g)(?:[ \t]+|=)(?<api>[^ \t]+)", RegexOptions.CultureInvariant);
++
++    public static string[] ReadLines(string path)
++    {
++        try
++        {
++            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
++            using var reader = new StreamReader(stream);
++            List<string> lines = [];
++            while (reader.ReadLine() is { } line)
++                lines.Add(line);
++            return lines.ToArray();
++        }
++        catch (FileNotFoundException)
++        {
++            return [];
++        }
++    }
++
++    public static string? Read(string path, string? account = null)
++    {
++        string? api = null;
++        foreach (string line in ReadLines(path))
++        {
++            Match match = MatchLine(line, account);
++            if (match.Success)
++                api = match.Groups["api"].Value.ToLowerInvariant();
++        }
++        return api;
++    }
++
++    /// <summary>Sets the shared or per-account choice. Null removes that scope's graphics switch.</summary>
++    public static void Write(string path, string? api, string? account = null)
++    {
++        string fullPath = Path.GetFullPath(path);
++        string mutexPath = OperatingSystem.IsWindows() ? fullPath.ToUpperInvariant() : fullPath;
++        string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(mutexPath)));
++        using var mutex = new Mutex(false, "VibeSkuffle.RendererOptions." + hash);
++        bool acquired;
++        try { acquired = mutex.WaitOne(TimeSpan.FromSeconds(2)); }
++        catch (AbandonedMutexException) { acquired = true; }
++        if (!acquired)
++            throw new IOException("Another window is saving the graphics settings. Try again.");
++
++        try
++        {
++            string[] existing = ReadLines(fullPath);
++            List<string> updated = [];
++            foreach (string line in existing)
++            {
++                Match match = MatchLine(line, account);
++                if (!match.Success)
++                {
++                    updated.Add(line);
++                    continue;
++                }
++
++                string remaining = OptionText(line)[match.Length..].TrimStart();
++                if (remaining.Length > 0)
++                    updated.Add(account is null ? remaining : $"{account}: {remaining}");
++            }
++            if (api is not null)
++                updated.Add(account is null ? $"--graphics {api}" : $"{account}: --graphics {api}");
++            if (existing.SequenceEqual(updated))
++                return;
++
++            string temp = fullPath + "." + Guid.NewGuid().ToString("N") + ".tmp";
++            try
++            {
++                File.WriteAllLines(temp, updated);
++                File.Move(temp, fullPath, overwrite: true);
++            }
++            finally
++            {
++                File.Delete(temp);
++            }
++        }
++        finally
++        {
++            mutex.ReleaseMutex();
++        }
++    }
++
++    private static Match MatchLine(string line, string? account)
++    {
++        string trimmed = line.Trim();
++        if (trimmed.StartsWith('#'))
++            return Match.Empty;
++        if (account is null)
++            return GraphicsSwitch.Match(trimmed);
++
++        int separator = trimmed.IndexOf(':');
++        if (trimmed.StartsWith('-') || separator <= 0 ||
++            !trimmed[..separator].Trim().Equals(account, StringComparison.OrdinalIgnoreCase))
++            return Match.Empty;
++        return GraphicsSwitch.Match(OptionText(trimmed));
++    }
++
++    private static string OptionText(string line)
++    {
++        string trimmed = line.Trim();
++        return trimmed.StartsWith('-') ? trimmed : trimmed[(trimmed.IndexOf(':') + 1)..].TrimStart();
++    }
++}
 diff --git a/Skua.Core/Services/RescueShared/BossRescueLoadout.cs b/Skua.Core/Services/RescueShared/BossRescueLoadout.cs
 new file mode 100644
 index 0000000000000000000000000000000000000000..6d85b76d22ac048454e5028f5757b236aca54850
@@ -14742,13 +15062,30 @@ index fb82b1f3beb1aa76105971aef2f52dae605441ca..975554b9d1ae778446627731b8eb397e
  using System.ComponentModel;
 diff --git a/Skua.Manager.Avalonia/UserControls/LaunchControls.axaml b/Skua.Manager.Avalonia/UserControls/LaunchControls.axaml
 new file mode 100644
-index 0000000000000000000000000000000000000000..954a0e6eff80bd9ef78778631d23c36b0beae297
+index 0000000000000000000000000000000000000000..0c37b0269299e8d596dc09e86ff32203766d22ff
 --- /dev/null
 +++ b/Skua.Manager.Avalonia/UserControls/LaunchControls.axaml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,27 @@
 +<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="Skua.Manager.Avalonia.UserControls.LaunchControls">
 +        <StackPanel Spacing="5" Margin="0,6,0,0">
 +            <WrapPanel>
++                <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,12,4"
++                            ToolTip.Tip="Automatic chooses the graphics API from your GPU. Saved per-account choices take precedence for new game windows.">
++                    <TextBlock Text="Default Graphics API" VerticalAlignment="Center" />
++                    <ComboBox x:Name="DefaultGraphicsApiComboBox"
++                              AutomationProperties.Name="Default Graphics API"
++                              MinWidth="125"
++                              ItemsSource="{Binding GraphicsApis}"
++                              SelectedItem="{Binding DefaultGraphicsApi, Mode=TwoWay}"
++                              IsEnabled="{Binding !LaunchInProgress}"
++                              PlaceholderText="Select API">
++                        <ComboBox.ItemTemplate>
++                            <DataTemplate>
++                                <TextBlock Text="{Binding Label}" />
++                            </DataTemplate>
++                        </ComboBox.ItemTemplate>
++                    </ComboBox>
++                </StackPanel>
 +                <TextBlock Text="Seconds between launches" VerticalAlignment="Center" Margin="0,0,8,0" />
 +                <NumericUpDown Minimum="0" Maximum="60" Increment="1" FormatString="0" Width="90" Value="{Binding LaunchDelaySeconds, Mode=TwoWay}" IsEnabled="{Binding !LaunchInProgress}" />
 +                <Button Content="Cancel Remaining Launches" Command="{Binding CancelRemainingLaunchesCommand}" IsEnabled="{Binding LaunchInProgress}" Margin="8,0,0,0" Classes="skua-button" />
@@ -14833,28 +15170,88 @@ index ce8db7c197f409c0ac700bd03aac428f9d6d9cd4..77231dd5a4e1fc159cc82fba6b0a4ab0
      private int _accountNumber;
  
 diff --git a/Skua.Manager.Avalonia/ViewModels/AccountManagerViewModel.cs b/Skua.Manager.Avalonia/ViewModels/AccountManagerViewModel.cs
-index 4ee6d98697b8bcf931df3891b328b4c819983305..a54d0ede1c4483c29eee480d22381829052f86e2 100644
+index 4ee6d98697b8bcf931df3891b328b4c819983305..d2047463741492abebdeb9b680f87966b8c75dde 100644
 --- a/Skua.Manager.Avalonia/ViewModels/AccountManagerViewModel.cs
 +++ b/Skua.Manager.Avalonia/ViewModels/AccountManagerViewModel.cs
-@@ -58,6 +58,9 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
+@@ -9,6 +9,7 @@ using Skua.Core.Interfaces.ViewModels;
+ using Skua.Core.Messaging;
+ using Skua.Core.Models;
+ using Skua.Core.Models.Servers;
++using Skua.Core.Services;
+ using Skua.Core.Utils;
+ using Skua.Manager.Avalonia.Services;
+ using Skua.Shared.Avalonia.ViewModels;
+@@ -58,6 +59,18 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
          _startWithScript = _settingsService.Get("AutoStartScript", false);
          _showTags = _settingsService.Get("ShowAccountTags", true);
          _showGridView = _settingsService.Get("ShowGridView", false);
 +        _launchDelaySeconds = Math.Clamp(_settingsService.Get("LaunchDelaySeconds", 1), 0, 60);
++        try
++        {
++            string? api = RendererGraphicsOptions.Read(GraphicsOptionsPath);
++            _defaultGraphicsApi = GraphicsApis.FirstOrDefault(choice => choice.Api == api);
++        }
++        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
++        {
++            Trace.WriteLine($"Could not read the default graphics API: {ex.Message}");
++        }
 +        if (global::Avalonia.Application.Current?.ApplicationLifetime is global::Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime lifetime)
 +            lifetime.Exit += (_, _) => _launchCancellation?.Cancel();
          SetupSettingsWatcher();
      }
  
-@@ -226,59 +229,48 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
+@@ -67,6 +80,34 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
+     private readonly IFileDialogService _fileService;
+     private readonly IScriptManager _scriptManager;
+ 
++    public sealed record GraphicsApiChoice(string Label, string? Api);
++
++    public IReadOnlyList<GraphicsApiChoice> GraphicsApis { get; } =
++        [new("Automatic", null), new("DirectX 12", "dx12"), new("Vulkan", "vulkan"), new("OpenGL", "gl")];
++
++    private static string GraphicsOptionsPath => Path.Combine(SkuaExecutableLocator.WorkingDirectory, RendererGraphicsOptions.FileName);
++
++    private GraphicsApiChoice? _defaultGraphicsApi;
++    public GraphicsApiChoice? DefaultGraphicsApi
++    {
++        get => _defaultGraphicsApi;
++        set
++        {
++            if (value is null || _defaultGraphicsApi == value)
++                return;
++            try
++            {
++                RendererGraphicsOptions.Write(GraphicsOptionsPath, value.Api);
++                SetProperty(ref _defaultGraphicsApi, value);
++            }
++            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
++            {
++                _dialogService.ShowMessageBox($"Could not save the graphics API.\n{ex.Message}", "Graphics API");
++                Dispatcher.UIThread.Post(() => OnPropertyChanged(nameof(DefaultGraphicsApi)));
++            }
++        }
++    }
++
+     // Collections
+     public RangedObservableCollection<IAccountItemViewModel> Accounts { get; }
+     public RangedObservableCollection<IAccountItemViewModel> FilteredAccounts { get; } = new();
+@@ -226,59 +267,48 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
          _SaveAccounts();
      }
  
 -    [RelayCommand]
 -    public async Task StartAccounts()
--    {
++    [ObservableProperty] private int _launchDelaySeconds = 1;
++    [ObservableProperty] private bool _launchInProgress;
++    [ObservableProperty] private string _launchStatus = "";
++    private CancellationTokenSource? _launchCancellation;
++    partial void OnLaunchDelaySecondsChanged(int value)
+     {
 -        await StartAccountBatch(Accounts.Where(acc => acc.UseCheck).ToList(), "selected accounts", StartWithScript);
--    }
++        int clamped = Math.Clamp(value, 0, 60);
++        if (value != clamped) { LaunchDelaySeconds = clamped; return; }
++        PerformInternalSettingsChange(() => _settingsService.Set("LaunchDelaySeconds", clamped));
+     }
 -
 -    [RelayCommand]
 -    public async Task StartAccountsInNewWindow()
@@ -14870,17 +15267,9 @@ index 4ee6d98697b8bcf931df3891b328b4c819983305..a54d0ede1c4483c29eee480d22381829
 -
 -    [RelayCommand]
 -    public async Task StartAllAccounts()
-+    [ObservableProperty] private int _launchDelaySeconds = 1;
-+    [ObservableProperty] private bool _launchInProgress;
-+    [ObservableProperty] private string _launchStatus = "";
-+    private CancellationTokenSource? _launchCancellation;
-+    partial void OnLaunchDelaySecondsChanged(int value)
-     {
+-    {
 -        await StartAccountBatch(Accounts.ToList(), "all accounts", StartWithScript);
-+        int clamped = Math.Clamp(value, 0, 60);
-+        if (value != clamped) { LaunchDelaySeconds = clamped; return; }
-+        PerformInternalSettingsChange(() => _settingsService.Set("LaunchDelaySeconds", clamped));
-     }
+-    }
 -
 -    private async Task StartAccountBatch(List<IAccountItemViewModel> accounts, string batchName, bool runScript, bool newWindow = false)
 +    [RelayCommand] public Task StartAccounts() => LaunchAccounts(Accounts.Where(a => a.UseCheck).ToList(), StartWithScript);
@@ -14938,7 +15327,7 @@ index 4ee6d98697b8bcf931df3891b328b4c819983305..a54d0ede1c4483c29eee480d22381829
          }
      }
  
-@@ -411,13 +403,14 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
+@@ -411,13 +441,14 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
      {
          _syncThemes = _settingsService.Get("syncTheme", false);
  
@@ -14955,7 +15344,7 @@ index 4ee6d98697b8bcf931df3891b328b4c819983305..a54d0ede1c4483c29eee480d22381829
      }
  
      private async void _StartGroup(IGroupItemViewModel group, bool withScript, bool newWindow = false)
-@@ -425,20 +418,30 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
+@@ -425,20 +456,30 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
          if (_isLaunching)
              return;
  
@@ -14989,7 +15378,7 @@ index 4ee6d98697b8bcf931df3891b328b4c819983305..a54d0ede1c4483c29eee480d22381829
              ProcessStartInfo psi = new(_exePath)
              {
                  ArgumentList =
-@@ -448,7 +451,7 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
+@@ -448,7 +489,7 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
                      "-p",
                      password,
                      "-s",
@@ -14998,7 +15387,7 @@ index 4ee6d98697b8bcf931df3891b328b4c819983305..a54d0ede1c4483c29eee480d22381829
                  },
                  WorkingDirectory = SkuaExecutableLocator.WorkingDirectory
              };
-@@ -458,6 +461,11 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
+@@ -458,6 +499,11 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
                  psi.ArgumentList.Add("--host-instance");
                  psi.ArgumentList.Add(hostInstanceId);
              }
@@ -15010,7 +15399,7 @@ index 4ee6d98697b8bcf931df3891b328b4c819983305..a54d0ede1c4483c29eee480d22381829
              if (_syncThemes)
              {
                  psi.ArgumentList.Add("--use-theme");
-@@ -465,10 +473,10 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
+@@ -465,10 +511,10 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
              }
  
              bool shouldUseScript = withScript == true;
@@ -15024,7 +15413,7 @@ index 4ee6d98697b8bcf931df3891b328b4c819983305..a54d0ede1c4483c29eee480d22381829
              }
  
              Process? process = Process.Start(psi);
-@@ -476,12 +484,14 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
+@@ -476,12 +522,14 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
              {
                  string accountName = !string.IsNullOrWhiteSpace(displayName) ? displayName : username;
                  StrongReferenceMessenger.Default.Send(new AddProcessMessage(process, accountName));
@@ -15039,7 +15428,7 @@ index 4ee6d98697b8bcf931df3891b328b4c819983305..a54d0ede1c4483c29eee480d22381829
      }
  
      // Group Management
-@@ -831,8 +841,6 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
+@@ -831,8 +879,6 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
          foreach (Server server in _cachedServers)
              server.LatencyStatus = ServerLatencyClassifier.Classify(server.Ping, thresholdMs, nearThresholdPercent);
  
@@ -15048,7 +15437,7 @@ index 4ee6d98697b8bcf931df3891b328b4c819983305..a54d0ede1c4483c29eee480d22381829
      }
  
      private void _SaveAccounts()
-@@ -853,7 +861,8 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
+@@ -853,7 +899,8 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
                  DisplayName = account.DisplayName,
                  Password = account.Password,
                  Tags = account.Tags.ToList(),
@@ -15058,7 +15447,7 @@ index 4ee6d98697b8bcf931df3891b328b4c819983305..a54d0ede1c4483c29eee480d22381829
              };
          }
  
-@@ -890,6 +899,7 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
+@@ -890,6 +937,7 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
              {
                  existing.DisplayName = kvp.Value.DisplayName;
                  existing.Password = password;
@@ -15066,7 +15455,7 @@ index 4ee6d98697b8bcf931df3891b328b4c819983305..a54d0ede1c4483c29eee480d22381829
  
                  if (kvp.Value.Tags != null)
                  {
-@@ -912,6 +922,7 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
+@@ -912,6 +960,7 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
                      Username = kvp.Key,
                      DisplayName = kvp.Value.DisplayName,
                      Password = password,
@@ -15074,7 +15463,7 @@ index 4ee6d98697b8bcf931df3891b328b4c819983305..a54d0ede1c4483c29eee480d22381829
                      UseCheck = kvp.Value.UseCheck || currentlyChecked.Contains(kvp.Key)
                  };
                  if (kvp.Value.Tags != null)
-@@ -1007,19 +1018,17 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
+@@ -1007,19 +1056,17 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
  
              _cachedServers = servers;
  
@@ -15102,7 +15491,7 @@ index 4ee6d98697b8bcf931df3891b328b4c819983305..a54d0ede1c4483c29eee480d22381829
          }
          catch (Exception ex)
          {
-@@ -1027,11 +1036,47 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
+@@ -1027,11 +1074,47 @@ public sealed partial class AccountManagerViewModel : BotControlViewModelBase
          }
      }
  

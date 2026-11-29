@@ -4,8 +4,10 @@
 Install the [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 **The game window is black or crashes at start**
-Update your graphics driver. If that doesn't help, remove `--graphics dx12` from `ruffle-options.txt`
-to use Vulkan instead.
+In Manager, open **Accounts** and choose **Automatic** in **Default Graphics API**, then launch a new
+game window. Automatic starts with Vulkan on AMD Radeon and DirectX 12 on other Windows adapters.
+You can also choose **Vulkan** or **DirectX 12** directly to test the other backend. A saved per-account
+choice takes precedence over the Manager default.
 
 **Starting the same account twice**
 Two clients fighting over one login: one sits on "Loading Character Data", the other goes black. Start each
