@@ -1367,10 +1367,20 @@ index 11deccf29307bcb9e3214098fc446e51bf87d79a..0af00e3cdd0d1abe8cb5aa1636f593e0
 \ No newline at end of file
 +}
 diff --git a/Skua.App.Avalonia/AppStartup/Services.cs b/Skua.App.Avalonia/AppStartup/Services.cs
-index 088af3410d41008deb34487c50a049252b8fbcc0..9b3cd86e933b59e45f0db28322c85dee1cb5ea11 100644
+index 088af3410d41008deb34487c50a049252b8fbcc0..821c96e504a5b09ea98c6676bdde8389ba24cad4 100644
 --- a/Skua.App.Avalonia/AppStartup/Services.cs
 +++ b/Skua.App.Avalonia/AppStartup/Services.cs
-@@ -120,10 +120,12 @@ public static class Services
+@@ -86,7 +86,8 @@ public static class Services
+ 
+         services.AddSingleton<ICaptureProxy, CaptureProxy>();
+ 
+-        services.AddSingleton<IPluginManager, PluginManager>();
++        services.AddSingleton<PluginManager>();
++        services.AddSingleton<IPluginManager>(provider => provider.GetRequiredService<PluginManager>());
+         services.AddTransient<IPluginContainer, PluginContainer>();
+         services.AddSingleton<IPluginHelper, PluginHelper>();
+ 
+@@ -120,10 +121,12 @@ public static class Services
              new("Fast Travel", () => s.GetRequiredService<FastTravelViewModel>()),
              new("Current Drops", () => s.GetRequiredService<CurrentDropsViewModel>()),
              new("Junk Items", () => s.GetRequiredService<JunkItemsViewModel>()),
@@ -1383,7 +1393,7 @@ index 088af3410d41008deb34487c50a049252b8fbcc0..9b3cd86e933b59e45f0db28322c85dee
              new("Application", () => s.GetRequiredService<ApplicationOptionsViewModel>()),
              new("Console", () => s.GetRequiredService<ConsoleViewModel>()),
              new("Diagnostics", () => s.GetRequiredService<DiagnosticsViewModel>()),
-@@ -153,6 +155,7 @@ public static class Services
+@@ -153,6 +156,7 @@ public static class Services
          services.AddSingleton(LogTabs.CreateViewModels);
  
          services.AddTransient(Options.CreateGameOptions);
@@ -1391,7 +1401,7 @@ index 088af3410d41008deb34487c50a049252b8fbcc0..9b3cd86e933b59e45f0db28322c85dee
          services.AddTransient(Options.CreateAppOptions);
  
          services.AddTransient(PacketLogger.CreateViewModel);
-@@ -183,6 +186,7 @@ public static class Services
+@@ -183,6 +187,7 @@ public static class Services
          services.AddTransient<RegisteredQuestsViewModel>();
          services.AddTransient<CurrentDropsViewModel>();
          services.AddTransient<JunkItemsViewModel>();
@@ -4519,6 +4529,84 @@ index 4da7301e3f9cfe455f9c41c1972401b831b5bd58..85557bd9991a2516fbbf642a6f0586d6
              options.AutoRelogin = relogin;
          }
      }
+diff --git a/Skua.App.Avalonia/ViewModels/Plugins/PluginsViewModel.cs b/Skua.App.Avalonia/ViewModels/Plugins/PluginsViewModel.cs
+index 25338138a47c371d74b92c3f54c4db1698b75a61..3567fdcdd660e3fc37a310a550b7349c5074f61b 100644
+--- a/Skua.App.Avalonia/ViewModels/Plugins/PluginsViewModel.cs
++++ b/Skua.App.Avalonia/ViewModels/Plugins/PluginsViewModel.cs
+@@ -3,21 +3,25 @@ using CommunityToolkit.Mvvm.Input;
+ using CommunityToolkit.Mvvm.Messaging;
+ using Skua.Core.Interfaces;
+ using Skua.Core.Messaging;
++using Skua.Core.Models;
++using Skua.Core.Plugins;
+ using Skua.Core.Utils;
+ using Skua.Shared.Avalonia.ViewModels;
+ using System;
+ using System.Collections.Generic;
++using System.IO;
+ using System.Linq;
+ 
+ namespace Skua.App.Avalonia.ViewModels.Plugins;
+ 
+ public partial class PluginsViewModel : BotControlViewModelBase
+ {
+-    public PluginsViewModel(IPluginManager pluginManager, IFileDialogService fileService)
++    public PluginsViewModel(PluginManager pluginManager, IFileDialogService fileService, IDialogService dialogService)
+         : base("Plugins")
+     {
+         PluginManager = pluginManager;
+         _fileService = fileService;
++        _dialogService = dialogService;
+     }
+ 
+     protected override void OnActivated()
+@@ -38,6 +42,7 @@ public partial class PluginsViewModel : BotControlViewModelBase
+     }
+ 
+     private readonly IFileDialogService _fileService;
++    private readonly IDialogService _dialogService;
+     private readonly List<PluginItemViewModel> _allPlugins = [];
+ 
+     [ObservableProperty]
+@@ -46,7 +51,7 @@ public partial class PluginsViewModel : BotControlViewModelBase
+     [ObservableProperty]
+     private string _searchText = string.Empty;
+ 
+-    public IPluginManager PluginManager { get; }
++    public PluginManager PluginManager { get; }
+ 
+     [RelayCommand]
+     private void UnloadAllPlugins()
+@@ -56,14 +61,24 @@ public partial class PluginsViewModel : BotControlViewModelBase
+     }
+ 
+     [RelayCommand]
+-    private void LoadPlugin()
+-    {
+-        string? file = _fileService.OpenFile("DLL files |*.dll");
++    private void LoadPlugin() => PickPlugin(ClientFileSources.SkuaPluginsDIR, importSharedOptions: false);
+ 
+-        if (string.IsNullOrEmpty(file))
++    [RelayCommand]
++    private void ImportPlugin()
++    {
++        if (!Directory.Exists(ClientFileSources.SharedVibeSkuaPluginsDIR))
++        {
++            _dialogService.ShowMessageBox("The shared VibeSkua plugin folder does not exist.", "Import Plugin");
+             return;
++        }
++        PickPlugin(ClientFileSources.SharedVibeSkuaPluginsDIR, importSharedOptions: true);
++    }
+ 
+-        PluginManager.Load(file);
++    private void PickPlugin(string folder, bool importSharedOptions)
++    {
++        string? file = _fileService.OpenFile(folder, "Plugin DLLs (*.dll)|*.dll");
++        if (!string.IsNullOrEmpty(file) && PluginManager.Install(file, importSharedOptions) is Exception error)
++            _dialogService.ShowMessageBox(error.Message, importSharedOptions ? "Import Plugin" : "Load Plugin");
+     }
+ 
+     private void PluginUnLoaded(PluginsViewModel recipient, PluginUnloadedMessage message)
 diff --git a/Skua.App.Avalonia/ViewModels/ScriptLoaderViewModel.Accounts.cs b/Skua.App.Avalonia/ViewModels/ScriptLoaderViewModel.Accounts.cs
 new file mode 100644
 index 0000000000000000000000000000000000000000..619d38a45886fd4fb8d509b742607513c155a21c
@@ -5716,6 +5804,28 @@ index b7f02fa87de2d6266ad6a31c84fe880f38200843..795c6b189402e9715442c3634ed53219
              return IntPtr.Zero;
          }
          else if (uMsg == WM_SKUA_OPEN_BANK)
+diff --git a/Skua.App.Avalonia/Views/PluginsView.axaml b/Skua.App.Avalonia/Views/PluginsView.axaml
+index 354cb4e506ffc25ccd82a883b56c8200dee1f4af..c7474768227978ee6747eb8c7318521bba222912 100644
+--- a/Skua.App.Avalonia/Views/PluginsView.axaml
++++ b/Skua.App.Avalonia/Views/PluginsView.axaml
+@@ -5,7 +5,7 @@
+ 
+   <Grid Margin="12" RowDefinitions="Auto,Auto,*" RowSpacing="10">
+     <!-- Search and load -->
+-    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8">
++    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+       <TextBox Grid.Column="0" PlaceholderText="Search plugins" Text="{Binding SearchText}">
+         <TextBox.InnerLeftContent>
+           <materialIcons:MaterialIcon Kind="Magnify" Width="15" Height="15" Margin="10,0,0,0" Foreground="{DynamicResource SkuaMutedTextBrush}" />
+@@ -17,6 +17,8 @@
+           <TextBlock Text="Load..." VerticalAlignment="Center" />
+         </StackPanel>
+       </Button>
++      <Button Grid.Column="2" Classes="skua-button" Content="Import from VibeSkua…"
++              Command="{Binding ImportPluginCommand}" ToolTip.Tip="Copy a selected plugin and its saved options to VibeSkuffle" />
+     </Grid>
+ 
+     <!-- Loaded header -->
 diff --git a/Skua.App.Avalonia/Views/ScriptLoaderView.axaml b/Skua.App.Avalonia/Views/ScriptLoaderView.axaml
 index 94dd70e4c605e4188c006227f9bb3a65f5bde467..fe4731ff5c449992bd6a18fd71da329b436f18d5 100644
 --- a/Skua.App.Avalonia/Views/ScriptLoaderView.axaml
@@ -8507,10 +8617,10 @@ index 9744e588c4c62be92ef643791b8d7613a876a19d..7303359415c9ef603b05eddcd4e7070d
 \ No newline at end of file
 +}
 diff --git a/Skua.Core.Models/ClientFileSources.cs b/Skua.Core.Models/ClientFileSources.cs
-index 55a272b13df9ae59cccd7fc298f4aa676dbaba83..197a4ab9cadcbd41816b019940d8c9e5f172d903 100644
+index 55a272b13df9ae59cccd7fc298f4aa676dbaba83..53500b1ef1a0423f5869360bb36c7b1e63abd329 100644
 --- a/Skua.Core.Models/ClientFileSources.cs
 +++ b/Skua.Core.Models/ClientFileSources.cs
-@@ -10,23 +10,65 @@ public static class ClientFileSources
+@@ -10,23 +10,66 @@ public static class ClientFileSources
  {
      public static string AssemblyVersion { get; } = GetInformationalVersion();
      public static bool IsNightly { get; } = AssemblyVersion.Contains('-', StringComparison.Ordinal);
@@ -8552,7 +8662,9 @@ index 55a272b13df9ae59cccd7fc298f4aa676dbaba83..197a4ab9cadcbd41816b019940d8c9e5
 +    public static string SkuaScriptsDIR { get; } = Path.Combine(LegacySkuaDIR, "Scripts");
      public static string SkuaThemesDIR { get; } = Path.Combine(SkuaDIR, "themes");
      public static string SkuaOptionsDIR { get; } = Path.Combine(SkuaDIR, "options");
-     public static string SkuaPluginsDIR { get; } = Path.Combine(SkuaDIR, "plugins");
+-    public static string SkuaPluginsDIR { get; } = Path.Combine(SkuaDIR, "plugins");
++    public static string SkuaPluginsDIR { get; } = Path.Combine(DataRoot, "VibeSkuffle", "plugins");
++    public static string SharedVibeSkuaPluginsDIR { get; } = Path.Combine(SkuaDIR, "plugins");
      public static string SkuaAdvancedSkillsFile { get; } = Path.Combine(SkuaDIR, "AdvancedSkills.json");
      public static string SkuaQuestsFile { get; } = Path.Combine(SkuaDIR, "QuestData.json");
 -    public static string SkuaScriptsCommitFile { get; } = Path.Combine(SkuaDIR, "scripts-commit.txt");
@@ -8583,7 +8695,7 @@ index 55a272b13df9ae59cccd7fc298f4aa676dbaba83..197a4ab9cadcbd41816b019940d8c9e5
      private static bool _migrationAttempted;
      private static readonly object _migrationLock = new();
  
-@@ -41,7 +83,7 @@ public static class ClientFileSources
+@@ -41,7 +84,7 @@ public static class ClientFileSources
                  return;
              _migrationAttempted = true;
  
@@ -8990,37 +9102,167 @@ index 6f0771a66e42ac336f0403d7e4f2b9a62a47e875..75f7489c5c05b59d6acbf54aa0101993
 +    public static string LoginServerFile => System.IO.Path.Combine(System.IO.Path.GetTempPath(), "skua_login_server.txt");
  }
 diff --git a/Skua.Core/Plugins/PluginManager.cs b/Skua.Core/Plugins/PluginManager.cs
-index 9160bdc2ac03b24b9ab9eb7553a75b99ec0ca57f..ebc3db6971e87479d797a4c497017d1a6a50470d 100644
+index 9160bdc2ac03b24b9ab9eb7553a75b99ec0ca57f..c65c447c99f782c1ced5af27396652dc233071ab 100644
 --- a/Skua.Core/Plugins/PluginManager.cs
 +++ b/Skua.Core/Plugins/PluginManager.cs
-@@ -26,6 +26,8 @@ public class PluginManager : IPluginManager
-         {
-             foreach (string file in Directory.GetFiles(localPluginsDir, "*.dll"))
-             {
-+                if (Path.GetFileName(file).Equals("ButlerV5.dll", StringComparison.OrdinalIgnoreCase))
-+                    continue;
-                 string dest = Path.Combine(ClientFileSources.SkuaPluginsDIR, Path.GetFileName(file));
-                 try
-                 {
-@@ -36,8 +38,17 @@ public class PluginManager : IPluginManager
-             }
-         }
+@@ -6,6 +6,7 @@ using Skua.Core.Models;
+ using Skua.Core.Utils;
+ using System.Diagnostics;
+ using System.Reflection;
++using System.Security.Cryptography;
  
-+        string bundledButler = Path.Combine(localPluginsDir, "ButlerV5.dll");
-+        if (File.Exists(bundledButler))
-+        {
-+            Exception? error = Load(bundledButler);
-+            if (error != null) Trace.WriteLine($"Bundled ButlerV5 failed: {error}");
+ namespace Skua.Core.Plugins;
+ 
+@@ -13,6 +14,7 @@ public delegate void PluginLoadDelegate(IPluginContainer container);
+ 
+ public class PluginManager : IPluginManager
+ {
++    private static string BundledPluginsDirectory => Path.Combine(AppContext.BaseDirectory, "plugins");
+     private Dictionary<ISkuaPlugin, IPluginContainer> _plugins = new();
+ 
+     public List<IPluginContainer> Containers => _plugins.Values.ToList();
+@@ -21,32 +23,93 @@ public class PluginManager : IPluginManager
+     {
+         Directory.CreateDirectory(Path.Combine(ClientFileSources.SkuaPluginsDIR, "options"));
+ 
+-        string localPluginsDir = Path.Combine(AppContext.BaseDirectory, "plugins");
+-        if (Directory.Exists(localPluginsDir))
++        // Keep Butler registered before other plugins that look it up during Load.
++        foreach (string path in GetPluginPaths()
++            .OrderBy(path => !Path.GetFileName(path).Equals("ButlerV5.dll", StringComparison.OrdinalIgnoreCase)))
+         {
+-            foreach (string file in Directory.GetFiles(localPluginsDir, "*.dll"))
++            Exception? error = Load(path, importSharedOptions: false);
++            if (error is not null)
++                Trace.WriteLine($"Error while loading plugin '{path}': {error.Message}");
 +        }
-+        else Trace.WriteLine("Bundled ButlerV5.dll is missing; reinstall VibeSkuffle to restore it.");
++    }
 +
-         Directory.GetFiles(ClientFileSources.SkuaPluginsDIR)
--            .Where(f => f.EndsWith(".dll"))
-+            .Where(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) &&
-+                        !Path.GetFileName(f).Equals("ButlerV5.dll", StringComparison.OrdinalIgnoreCase))
-             .ForEach(f =>
++    internal static IEnumerable<string> GetPluginPaths()
++    {
++        return new[] { BundledPluginsDirectory, ClientFileSources.SkuaPluginsDIR }
++            .Where(Directory.Exists)
++            .SelectMany(directory => Directory.EnumerateFiles(directory, "*.dll"))
++            .DistinctBy(path => Path.GetFileName(path), StringComparer.OrdinalIgnoreCase);
++    }
++
++    /// <summary>Installs a selected DLL into VibeSkuffle's plugin folder and loads it.</summary>
++    public Exception? Install(string source, bool importSharedOptions)
++    {
++        try
++        {
++            source = Path.GetFullPath(source);
++            string name = Path.GetFileName(source);
++            if (!name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
++                return new ArgumentException("Select a plugin DLL.");
++
++            string bundled = Path.Combine(BundledPluginsDirectory, name);
++            string installed = Path.Combine(ClientFileSources.SkuaPluginsDIR, name);
++            bool importOptions = importSharedOptions &&
++                string.Equals(Path.GetDirectoryName(source), ClientFileSources.SharedVibeSkuaPluginsDIR, StringComparison.OrdinalIgnoreCase);
++            if (File.Exists(bundled))
++                return Load(bundled, importOptions);
++
++            if (!string.Equals(source, installed, StringComparison.OrdinalIgnoreCase))
              {
-                 Exception? e = Load(f);
+-                string dest = Path.Combine(ClientFileSources.SkuaPluginsDIR, Path.GetFileName(file));
+-                try
++                if (!File.Exists(source))
++                    return new FileNotFoundException("The selected plugin DLL was not found.", source);
++                if (!File.Exists(installed))
+                 {
+-                    if (!File.Exists(dest) || File.GetLastWriteTimeUtc(file) > File.GetLastWriteTimeUtc(dest))
+-                        File.Copy(file, dest, true);
++                    AssemblyName.GetAssemblyName(source);
++                    CopyIfMissing(source, installed);
+                 }
+-                catch { }
++                using var selectedDll = File.OpenRead(source);
++                using var installedDll = File.OpenRead(installed);
++                if (selectedDll.Length != installedDll.Length ||
++                    !SHA256.HashData(selectedDll).AsSpan().SequenceEqual(SHA256.HashData(installedDll)))
++                    return new IOException("A different DLL with this name is already installed. Close VibeSkuffle before replacing it.");
+             }
++            return Load(installed, importOptions);
++        }
++        catch (Exception ex)
++        {
++            return ex;
+         }
++    }
+ 
+-        Directory.GetFiles(ClientFileSources.SkuaPluginsDIR)
+-            .Where(f => f.EndsWith(".dll"))
+-            .ForEach(f =>
+-            {
+-                Exception? e = Load(f);
+-                if (e is not null)
+-                    Trace.WriteLine($"Error while loading plugin '{f}': {e.Message}");
+-            });
++    private static void CopyIfMissing(string source, string destination)
++    {
++        if (File.Exists(destination))
++            return;
++
++        Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
++        string pending = destination + "." + Guid.NewGuid().ToString("N") + ".tmp";
++        try
++        {
++            File.Copy(source, pending);
++            try { File.Move(pending, destination); }
++            catch (IOException) when (File.Exists(destination)) { }
++        }
++        finally
++        {
++            File.Delete(pending);
++        }
++    }
++
++    private static void ImportOptions(PluginContainer container)
++    {
++        string oldOptions = Path.Combine(ClientFileSources.SharedVibeSkuaPluginsDIR, "options", Path.GetFileName(container.OptionsFile));
++        if (File.Exists(oldOptions))
++            CopyIfMissing(oldOptions, container.OptionsFile);
+     }
+ 
+-    public Exception? Load(string path)
++    public Exception? Load(string path) => Install(path, importSharedOptions: false);
++
++    private Exception? Load(string path, bool importSharedOptions)
+     {
+         ISkuaPlugin? plugin = null;
+ 
+@@ -57,11 +120,23 @@ public class PluginManager : IPluginManager
+             if (type is null)
+                 return new Exception("Plugin class not found.");
+ 
++            if (_plugins.Values.FirstOrDefault(c => c.Plugin.GetType() == type) is PluginContainer existing)
++            {
++                if (importSharedOptions && !File.Exists(existing.OptionsFile))
++                {
++                    ImportOptions(existing);
++                    existing.OptionContainer.Load();
++                }
++                return null;
++            }
++
+             if (Activator.CreateInstance(type) is not ISkuaPlugin pluginInstance)
+                 return new Exception("Failed to create plugin instance.");
+ 
+             plugin = pluginInstance;
+             PluginContainer? container = new(plugin);
++            if (importSharedOptions)
++                ImportOptions(container);
+ 
+             // Add to dictionary first to ensure proper tracking
+             _plugins.Add(plugin, container);
+@@ -159,4 +234,4 @@ public class PluginManager : IPluginManager
+     {
+         return _plugins.FirstOrDefault(kvp => kvp.Key is T).Value;
+     }
+-}
+\ No newline at end of file
++}
 diff --git a/Skua.Core/Scripts/Inventory/ScriptInventory.cs b/Skua.Core/Scripts/Inventory/ScriptInventory.cs
 index ebc9a05176a9fb2ea49ed248eb20945947f68dcb..c51d967252082d27753fb9c2198bf8420e0a24c5 100644
 --- a/Skua.Core/Scripts/Inventory/ScriptInventory.cs
@@ -11263,10 +11505,27 @@ index b56fbe2cd6cbcc92560462a49e287201e633d045..1516bb7de39af3dee54be029d3084796
              catch (OperationCanceledException) when (reloginCts.IsCancellationRequested)
              {
 diff --git a/Skua.Core/Scripts/ScriptManager.cs b/Skua.Core/Scripts/ScriptManager.cs
-index bb0884f0f5234a608aeea75a42a7c45f60faee9a..8958685d8d8de79c0a9656cbd096e3824cfb6441 100644
+index bb0884f0f5234a608aeea75a42a7c45f60faee9a..313439da4092c96901c1793233866474cb71ed04 100644
 --- a/Skua.Core/Scripts/ScriptManager.cs
 +++ b/Skua.Core/Scripts/ScriptManager.cs
-@@ -186,6 +186,8 @@ public partial class ScriptManager : ObservableObject, IScriptManager, IDisposab
+@@ -7,6 +7,7 @@ using Skua.Core.Interfaces;
+ using Skua.Core.Interfaces.Services;
+ using Skua.Core.Messaging;
+ using Skua.Core.Models;
++using Skua.Core.Plugins;
+ using System.Collections.Concurrent;
+ using System.Diagnostics;
+ using System.Diagnostics.CodeAnalysis;
+@@ -68,7 +69,7 @@ public partial class ScriptManager : ObservableObject, IScriptManager, IDisposab
+     private readonly object _configuredLock = new();
+     private readonly Dictionary<string, bool> _configured = new();
+     private readonly object _refCacheLock = new();
+-    private readonly List<string> _refCache = new();
++    private readonly HashSet<string> _refCache = new(StringComparer.OrdinalIgnoreCase);
+     private readonly ReaderWriterLockSlim _includedFilesLock = new();
+     private readonly List<string> _includedFiles = new();
+     private ScriptLoadContext? _currentLoadContext;
+@@ -186,6 +187,8 @@ public partial class ScriptManager : ObservableObject, IScriptManager, IDisposab
      [ObservableProperty]
      private string _compiledScript = string.Empty;
  
@@ -11275,25 +11534,42 @@ index bb0884f0f5234a608aeea75a42a7c45f60faee9a..8958685d8d8de79c0a9656cbd096e382
      private string? GetScriptCorrelationId()
      {
          lock (_threadLock)
-@@ -608,6 +610,8 @@ public partial class ScriptManager : ObservableObject, IScriptManager, IDisposab
-             {
-                 foreach (string file in Directory.EnumerateFiles(ClientFileSources.SkuaPluginsDIR, "*.dll"))
-                 {
-+                    if (Path.GetFileName(file).Equals("ButlerV5.dll", StringComparison.OrdinalIgnoreCase))
-+                        continue;
-                     if (CanLoadAssembly(file))
-                     {
-                         _refCache.Add(file);
-@@ -621,6 +625,8 @@ public partial class ScriptManager : ObservableObject, IScriptManager, IDisposab
-             }
-         }
+@@ -600,28 +603,15 @@ public partial class ScriptManager : ObservableObject, IScriptManager, IDisposab
  
-+        string bundledButler = Path.Combine(AppContext.BaseDirectory, "plugins", "ButlerV5.dll");
-+        if (File.Exists(bundledButler)) references.Add(bundledButler);
-         return references;
+     private HashSet<string> GetReferences()
+     {
+-        HashSet<string> references = new();
+-
+         lock (_refCacheLock)
+         {
+-            if (_refCache.Count == 0 && Directory.Exists(ClientFileSources.SkuaPluginsDIR))
+-            {
+-                foreach (string file in Directory.EnumerateFiles(ClientFileSources.SkuaPluginsDIR, "*.dll"))
+-                {
+-                    if (CanLoadAssembly(file))
+-                    {
+-                        _refCache.Add(file);
+-                        references.Add(file);
+-                    }
+-                }
+-            }
+-            else
+-            {
+-                references.UnionWith(_refCache);
+-            }
++            var paths = PluginManager.GetPluginPaths().ToHashSet(StringComparer.OrdinalIgnoreCase);
++            _refCache.IntersectWith(paths);
++            foreach (string path in paths)
++                if (!_refCache.Contains(path) && CanLoadAssembly(path))
++                    _refCache.Add(path);
++            return new HashSet<string>(_refCache, StringComparer.OrdinalIgnoreCase);
+         }
+-
+-        return references;
      }
  
-@@ -1426,6 +1432,7 @@ public partial class ScriptManager : ObservableObject, IScriptManager, IDisposab
+     private string ProcessSources(string source, ref HashSet<string> references)
+@@ -1426,6 +1416,7 @@ public partial class ScriptManager : ObservableObject, IScriptManager, IDisposab
  
      public void SetLoadedScript(string path)
      {
@@ -17160,6 +17436,39 @@ index a1a63f5ded8c9bc5cb36faa758956a74be7f4412..6e5fee2ea4934d61202baf46632cd64c
          }
      }
  }
+diff --git a/Skua.Plugin.Cosmetics/Views/CosmeticsWindow.axaml.cs b/Skua.Plugin.Cosmetics/Views/CosmeticsWindow.axaml.cs
+index c9562971e294f81462c6cb5aeaa9d4f749691997..1c847148105b140711b26534410177cd26a701e6 100644
+--- a/Skua.Plugin.Cosmetics/Views/CosmeticsWindow.axaml.cs
++++ b/Skua.Plugin.Cosmetics/Views/CosmeticsWindow.axaml.cs
+@@ -198,7 +198,9 @@ public partial class CosmeticsWindow : Window
+ 
+     private void FilterCatalog()
+     {
+-        if (_service == null || !_service.IsCatalogLoaded) return;
++        // The default sort selection can change during XAML initialization, before
++        // the named controls are ready. The Loaded handler performs the first filter.
++        if (!IsLoaded || _service == null || !_service.IsCatalogLoaded) return;
+ 
+         string query = SearchBox?.Text?.Trim() ?? "";
+         bool hasQuery = !string.IsNullOrEmpty(query);
+@@ -410,11 +412,14 @@ public partial class CosmeticsWindow : Window
+ 
+     private void PageSizeCombo_SelectionChanged(object? sender, SelectionChangedEventArgs e)
+     {
+-        if (PageSizeCombo?.SelectedItem is ComboBoxItem item && int.TryParse(item.Content?.ToString(), out int size))
++        if (sender is ComboBox { SelectedItem: ComboBoxItem item } && int.TryParse(item.Content?.ToString(), out int size))
+         {
+             _pageSize = size;
+-            _currentPage = 1;
+-            UpdatePagination();
++            if (IsLoaded)
++            {
++                _currentPage = 1;
++                UpdatePagination();
++            }
+         }
+     }
+ 
 diff --git a/Skua.Shared.Avalonia/Assets/SkuaClientIcon.ico b/Skua.Shared.Avalonia/Assets/SkuaClientIcon.ico
 index 974fa01f7e1ad5838169eb9c05a3cf47d90f0c73..a38904d35080a562f27fc6811d9cb1897c2d9a56 100644
 GIT binary patch

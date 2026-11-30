@@ -210,6 +210,12 @@ matching file exists. Explicit custom paths remain supported. Settings stay in `
 
 ## Settings
 
+VibeSkuffle loads its bundled plugins from the install folder. User-installed plugins and their options live in
+`%APPDATA%\VibeSkuffle\plugins`. In **Plugins → View Plugins**, **Load…** opens that folder. Use
+**Import from VibeSkua…** to copy a selected DLL and its saved options from the old shared folder. Imports
+keep any existing VibeSkuffle options. For bundled plugins, import brings over their options and keeps the
+DLL shipped with the client.
+
 `ruffle-options.txt` (next to `VibeSkuffle.exe`) controls the game windows. See
 [docs/SETTINGS.md](docs/SETTINGS.md). Common ones:
 

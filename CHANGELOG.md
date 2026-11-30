@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.1.13
+
+- Fixed a crash when opening **Cosmetics** again after closing it. The catalog now waits for the window to load before sorting and updating pagination.
+- **Load…** in the Plugins window now opens `%APPDATA%\VibeSkuffle\plugins`. VibeSkuffle loads its bundled plugins from the install folder and its user-installed plugins from its own AppData folder.
+- Use **Import from VibeSkua…** to bring over a selected plugin and its saved options from the old shared folder. Import keeps existing VibeSkuffle options and uses the bundled DLL for plugins that ship with VibeSkuffle.
+
+Update from v1.1.x through **Manager → Updater**. If you use v1.0.53 or earlier, download the Windows ZIP and extract it into a separate folder.
+
 ## v1.1.12
 
 - Set the default graphics API in the Manager's **Accounts** tab before launching the game. The setting applies to new game windows and saved per-account choices still take precedence.
