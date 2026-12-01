@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.1.15
+
+- Open the built-in AQW Wiki Enhanced popup for instant search, item ownership, hover previews, Armory and farm goals.
+- The popup syncs each character's inventory and bank, shows the synced character name, and hides the name in Streamer Mode.
+- The wiki article and popup reflow as the sidebar resizes. Short windows can scroll through the popup.
+- Use **Keep game proportions** in Toolbar Fullscreen with the wiki sidebar open or closed.
+
+AQW Wiki Enhanced is by Chaos Eye and contributors. [Upstream project](https://github.com/60GHz/aqw-wiki-enhanced)
+
+Update from v1.1.x through **Manager → Updater**. If you use v1.0.53 or earlier, download the Windows ZIP and extract it into a separate folder.
+
+
 ## v1.1.14
 
 - Open AQW wiki links, character pages, and other game website links in a resizable sidebar. Wiki and character pages adapt to narrow panes. Use **Open in browser** to open the current page in your default browser.
