@@ -9,6 +9,7 @@ from pathlib import Path
 from importlib import import_module
 
 application_file = import_module("make-update-manifest").application_file
+verify_streamer_identity = import_module("check-streamer-identity").verify_streamer_identity
 
 def write_launcher(apphost: Path, target: Path, relative_dll: str):
     """Copy a built apphost and rewrite the relative path of the .NET program it starts (a 1024 byte field right after the name)."""
@@ -96,6 +97,7 @@ def main():
     for name in ('skua.patch', 'vibeskua-ruffle.patch'):
         copy(root/'patches'/name,Path('SOURCE')/name)
     copy(root/'upstream-base.txt','SOURCE/upstream-base.txt')
+    verify_streamer_identity(client, stage/'Assemblies/Skua.Core.dll')
     (stage/'SOURCE/mugetsu-base.txt').write_text(
         'Mugetsu v2.0.3\n986bb349a1c403b3fa6c09f0613f329b1478c5af\n'
         'https://github.com/mugetsu-aqw/mugetsu/releases/tag/v2.0.3\n',encoding='utf-8')

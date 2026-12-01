@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.1.14
+
+- Open AQW wiki links, character pages, and other game website links in a resizable sidebar. Wiki and character pages adapt to narrow panes. Use **Open in browser** to open the current page in your default browser.
+- The sidebar has **Back** and **Forward** buttons. Hold either button to jump directly to a page in its history. **Ctrl + mouse wheel** shows the current zoom percentage.
+- **Toolbar Fullscreen** (`Ctrl + Shift + F11`) keeps the VibeSkuffle toolbar visible while hiding the Windows taskbar, title bar, and account tabs. **Exit fullscreen** returns to the window. With the sidebar open, turn on **Keep game proportions** to fit the game without stretching it.
+- Streamer Mode displays **VibeSkuffleUser** above the character and in the portrait.
+
+Update from v1.1.x through **Manager → Updater**. If you use v1.0.53 or earlier, download the Windows ZIP and extract it into a separate folder.
+
 ## v1.1.13
 
 - Fixed a crash when opening **Cosmetics** again after closing it. The catalog now waits for the window to load before sorting and updating pagination.

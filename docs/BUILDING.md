@@ -32,6 +32,11 @@ A normal VibeSkua that's running is left alone. Your `ruffle-options.txt` is kep
   `RuffleControl`), the rename to VibeSkuffle, login watchdog, crash/freeze/memory recovery, tab window
   recovery, army and ButlerV5 changes.
 
+When rebasing the client patch onto a new VibeSkua version, retain
+`Skua.Core/Scripts/ScriptOption.StreamerIdentity.cs` and keep the custom name,
+overhead name and portrait wired to its `StreamerAlias` constant. The release
+packager checks these references and the built assembly before creating a ZIP.
+
 ## Stable v1.0.0 base and packaging
 
 The C# patch targets VibeSkua 2.1.1 (`a3c8cac340583ecd8b939725e4674f855dd6d1a3`), pinned in
