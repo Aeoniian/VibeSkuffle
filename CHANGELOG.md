@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.1.16
+
+### Added
+- **Application Volume Bar** in the client toolbar with a mute toggle, slider, and volume percentage readout. Adjusts audio for that client and its game/browser processes and remembers your volume and mute state across restarts.
+- **Auto-Mute Headless Tabs** (on by default; right-click the volume bar to toggle). Tabs automatically mute when entering Headless Mode or Auto Headless and restore your previous volume when shown again.
+- **Manager Update Notifications:** The Manager now checks GitHub in the background on startup and shows a toast and banner with a **View Update** shortcut when a new VibeSkuffle release is available.
+- **Aura Time Remaining (`s`)** option in Advanced Skills (toggle between `#` stacks and `s` seconds remaining on Single Aura and Multi-Aura rules).
+
+### Fixed
+- **Keep game proportions** in Toolbar Fullscreen now remembers its toggle state across launches instead of resetting to off.
+- **Deleted hotkeys stay deleted:** Removing or unbinding default hotkeys in Options → Hotkeys no longer brings them back on the next restart.
+- **Saved target FPS (`Set FPS`)** in Options → Game is now re-applied after login instead of reverting to the default frame rate.
+- **Advanced Skills editing:** Clearing or typing in numeric skill rule fields (Timeout, Health, Mana, Party HP, Wait) now overwrites the existing value cleanly without snapping back, and saving an edited skill set refreshes the Saved Skills list on the UI thread.
+- Clarified **UI Animation Frame Rate** vs. game **Set FPS** and Mugetsu's **Frame interpolation** in Options.
+
+Update from v1.1.x through **Manager → Updater**. If you use v1.0.53 or earlier, download the Windows ZIP and extract it into a separate folder.
+
+
 ## v1.1.15
 
 - Open the built-in AQW Wiki Enhanced popup for instant search, item ownership, hover previews, Armory and farm goals.

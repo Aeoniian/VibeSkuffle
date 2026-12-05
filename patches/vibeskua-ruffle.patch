@@ -116,978 +116,6 @@ index d259bbc..df68212 100644
 +cd /d "%~dp0"
 +pwsh -ExecutionPolicy Bypass -File "%~dp0compile-as3.ps1"
 +exit /b %errorlevel%
-diff --git a/Skua.AS3/skua/bin/skua.swf b/Skua.AS3/skua/bin/skua.swf
-index 9482b44dc55c4886d73be73fce904a799c4fa808..737f81f08d0025b4f40e91636010b917dc5f7163 100644
-GIT binary patch
-literal 25020
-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
-XP5<X#+kf^G`_^A+lOXlKMKIJ8SVClG
-
-literal 25096
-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
-
 diff --git a/Skua.AS3/skua/src/skua/Main.as b/Skua.AS3/skua/src/skua/Main.as
 index 8b396d3..7fdfaf7 100644
 --- a/Skua.AS3/skua/src/skua/Main.as
@@ -1272,7 +300,7 @@ index d59f807..1b65f1c 100644
                  new("CoreBots"),
                  new("Application Themes"),
 diff --git a/Skua.App.Avalonia/AppStartup/Options.cs b/Skua.App.Avalonia/AppStartup/Options.cs
-index 11deccf..0af00e3 100644
+index 11deccf..0d32176 100644
 --- a/Skua.App.Avalonia/AppStartup/Options.cs
 +++ b/Skua.App.Avalonia/AppStartup/Options.cs
 @@ -18,8 +18,22 @@ namespace Skua.App.Avalonia.AppStartup;
@@ -1298,6 +326,15 @@ index 11deccf..0af00e3 100644
          { "EnableScriptWatchdog", "Monitors scripts for silent deadlocks or death freezes and triggers automatic recovery." },
          { "ScriptWatchdogTimeout", "Seconds of zero forward progress before the watchdog triggers recovery (default: 300s / 5m). Kills, drops, shop and bank actions, map or cell moves and your own hits on monsters count as progress." },
          { "WatchdogAutoRestart", "Automatically restarts the script if the character remains stuck after soft rescue and map reload." },
+@@ -30,7 +44,7 @@ internal class Options
+         { "DisableFX", "Disables visual skill effects, particles, and spell animations." },
+         { "DisableCollisions", "Allows your character to walk through walls and map barriers." },
+         { "ShowFPS", "Displays the current frames per second on screen." },
+-        { "SetFPS", "Sets the maximum target frame rate for the game." },
++        { "SetFPS", "Sets the maximum target frame rate for the Flash game (applied on login/save). Note: Mugetsu's Frame interpolation (right-click game or Graphics tab) smooths animations to your monitor refresh rate unless turned off." },
+         { "AggroMonsters", "Causes all monsters in the current room to attack you simultaneously." },
+         { "AggroAllMonsters", "Provokes all monsters across the entire map at the same time." },
+         { "AttackWithoutTarget", "Uses combat skills even without an active monster targeted." },
 @@ -58,48 +72,62 @@ internal class Options
      internal static GameOptionsViewModel CreateGameOptions(IServiceProvider s)
      {
@@ -1388,6 +425,15 @@ index 11deccf..0af00e3 100644
      }
  
      internal static ApplicationOptionsViewModel CreateAppOptions(IServiceProvider s)
+@@ -160,7 +188,7 @@ internal class Options
+                 if (!int.TryParse(value, out int result) || result < 1) return;
+                 Ioc.Default.GetRequiredService<ISettingsService>().Set("WebhookPingInterval", result);
+             }), s.GetRequiredService<ISettingsService>().Get<int>("WebhookPingInterval")),
+-            new CommandOptionItemViewModel<int>("Client Animation Frame-rate", "Client side animation frame-rate setting", "ClientAnim", "FPS", new RelayCommand<string>(value =>
++            new CommandOptionItemViewModel<int>("UI Animation Frame Rate", "Avalonia menu/UI animation frame-rate (does not change AQW game FPS; use Options -> Game -> Set FPS and toggle Frame interpolation in Graphics)", "ClientAnim", "FPS", new RelayCommand<string>(value =>
+             {
+                 if (!int.TryParse(value, out int result) || result < 1)
+                     return;
 @@ -202,4 +230,4 @@ internal class Options
          static RelayCommand<T> CreateSettingCommand<T>(string key) => new(b => Ioc.Default.GetRequiredService<ISettingsService>().Set(key, b));
          static CommandOptionItemViewModel<T> CreateSettingOptionItem<T>(string content, string description, string key) => new(content, description, key, (IRelayCommand)CreateSettingCommand<T>(key), Ioc.Default.GetRequiredService<ISettingsService>().Get<T>(key));
@@ -47073,6 +46119,347 @@ index 448a0f7..7a54c5b 100644
          if (args.Any(argument => string.Equals(argument, "--embed", StringComparison.OrdinalIgnoreCase)))
          {
              try
+diff --git a/Skua.App.Avalonia/Services/AppAudioService.cs b/Skua.App.Avalonia/Services/AppAudioService.cs
+new file mode 100644
+index 0000000..5d4cfe7
+--- /dev/null
++++ b/Skua.App.Avalonia/Services/AppAudioService.cs
+@@ -0,0 +1,335 @@
++#if IS_WINDOWS
++using System;
++using System.Collections.Generic;
++using System.Runtime.InteropServices;
++
++namespace Skua.App.Avalonia.Services;
++
++/// <summary>
++/// Controls Windows per-application audio session volume and mute state for this client process
++/// and its descendant processes (such as Mugetsu.exe and WebView2 renderers).
++/// </summary>
++internal static class AppAudioService
++{
++    private const int ERender = 0;
++    private const int EMultimedia = 1;
++    private const int ClsCtxAll = 23;
++    private const uint Th32CsSnapProcess = 0x00000002;
++    private static readonly Guid EmptyEventContext = Guid.Empty;
++    private static readonly Guid MmDeviceEnumeratorClsid = new("BCDE0395-E52F-467C-8E3D-C4579291692E");
++
++    public static void SetProcessTreeVolume(float volume01, bool muted)
++    {
++        volume01 = Math.Clamp(volume01, 0f, 1f);
++        HashSet<uint> targetPids = GetProcessTreeIds((uint)Environment.ProcessId);
++        if (targetPids.Count == 0)
++            return;
++
++        object? enumeratorObj = null;
++        IMMDevice? device = null;
++        object? managerObj = null;
++        IAudioSessionEnumerator? sessionEnum = null;
++
++        try
++        {
++            Type? enumeratorType = Type.GetTypeFromCLSID(MmDeviceEnumeratorClsid);
++            if (enumeratorType is null)
++                return;
++
++            enumeratorObj = Activator.CreateInstance(enumeratorType);
++            if (enumeratorObj is not IMMDeviceEnumerator enumerator)
++                return;
++
++            if (enumerator.GetDefaultAudioEndpoint(ERender, EMultimedia, out device) != 0 || device is null)
++                return;
++
++            Guid sessionMgrGuid = typeof(IAudioSessionManager2).GUID;
++            if (device.Activate(ref sessionMgrGuid, ClsCtxAll, IntPtr.Zero, out managerObj) != 0 ||
++                managerObj is not IAudioSessionManager2 sessionManager)
++                return;
++
++            if (sessionManager.GetSessionEnumerator(out sessionEnum) != 0 || sessionEnum is null)
++                return;
++
++            if (sessionEnum.GetCount(out int count) != 0)
++                return;
++
++            for (int i = 0; i < count; i++)
++            {
++                IAudioSessionControl? control = null;
++                try
++                {
++                    if (sessionEnum.GetSession(i, out control) != 0 || control is null)
++                        continue;
++
++                    if (control is not IAudioSessionControl2 control2)
++                        continue;
++
++                    if (control2.GetProcessId(out uint pid) != 0 || !targetPids.Contains(pid))
++                        continue;
++
++                    if (control is ISimpleAudioVolume simpleVolume)
++                    {
++                        Guid ctx = EmptyEventContext;
++                        simpleVolume.SetMasterVolume(volume01, ref ctx);
++                        simpleVolume.SetMute(muted, ref ctx);
++                    }
++                }
++                catch
++                {
++                    // Ignore transient session errors when a child process exits mid-enumeration.
++                }
++                finally
++                {
++                    ReleaseCom(control);
++                }
++            }
++        }
++        catch
++        {
++            // Ignore audio device unavailability (e.g. headless/RDP without audio endpoint).
++        }
++        finally
++        {
++            ReleaseCom(sessionEnum);
++            ReleaseCom(managerObj);
++            ReleaseCom(device);
++            ReleaseCom(enumeratorObj);
++        }
++    }
++
++    private static void ReleaseCom(object? obj)
++    {
++        if (obj is not null && Marshal.IsComObject(obj))
++            Marshal.ReleaseComObject(obj);
++    }
++
++    private static HashSet<uint> GetProcessTreeIds(uint rootPid)
++    {
++        var result = new HashSet<uint> { rootPid };
++        var childrenByParent = new Dictionary<uint, List<uint>>();
++
++        IntPtr snapshot = CreateToolhelp32Snapshot(Th32CsSnapProcess, 0);
++        if (snapshot == IntPtr.Zero || snapshot == new IntPtr(-1))
++            return result;
++
++        try
++        {
++            var entry = new PROCESSENTRY32 { dwSize = (uint)Marshal.SizeOf<PROCESSENTRY32>() };
++            if (!Process32First(snapshot, ref entry))
++                return result;
++
++            do
++            {
++                if (!childrenByParent.TryGetValue(entry.th32ParentProcessID, out List<uint>? list))
++                {
++                    list = new List<uint>();
++                    childrenByParent[entry.th32ParentProcessID] = list;
++                }
++                list.Add(entry.th32ProcessID);
++            }
++            while (Process32Next(snapshot, ref entry));
++        }
++        finally
++        {
++            CloseHandle(snapshot);
++        }
++
++        var queue = new Queue<uint>();
++        queue.Enqueue(rootPid);
++        while (queue.Count > 0)
++        {
++            uint current = queue.Dequeue();
++            if (!childrenByParent.TryGetValue(current, out List<uint>? children))
++                continue;
++
++            foreach (uint child in children)
++            {
++                if (result.Add(child))
++                    queue.Enqueue(child);
++            }
++        }
++
++        return result;
++    }
++
++    [DllImport("kernel32.dll", SetLastError = true)]
++    private static extern IntPtr CreateToolhelp32Snapshot(uint dwFlags, uint th32ProcessID);
++
++    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
++    [return: MarshalAs(UnmanagedType.Bool)]
++    private static extern bool Process32First(IntPtr hSnapshot, ref PROCESSENTRY32 lppe);
++
++    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
++    [return: MarshalAs(UnmanagedType.Bool)]
++    private static extern bool Process32Next(IntPtr hSnapshot, ref PROCESSENTRY32 lppe);
++
++    [DllImport("kernel32.dll", SetLastError = true)]
++    [return: MarshalAs(UnmanagedType.Bool)]
++    private static extern bool CloseHandle(IntPtr hObject);
++
++    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
++    private struct PROCESSENTRY32
++    {
++        public uint dwSize;
++        public uint cntUsage;
++        public uint th32ProcessID;
++        public IntPtr th32DefaultHeapID;
++        public uint th32ModuleID;
++        public uint cntThreads;
++        public uint th32ParentProcessID;
++        public int pcPriClassBase;
++        public uint dwFlags;
++        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)]
++        public string szExeFile;
++    }
++
++    [ComImport]
++    [Guid("A95664D2-9614-4F35-A746-DE8DB63617E6")]
++    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
++    private interface IMMDeviceEnumerator
++    {
++        [PreserveSig]
++        int EnumAudioEndpoints(int dataFlow, int dwStateMask, out IntPtr ppDevices);
++
++        [PreserveSig]
++        int GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice ppEndpoint);
++    }
++
++    [ComImport]
++    [Guid("D666063F-1587-4E43-81F1-B948E807363F")]
++    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
++    private interface IMMDevice
++    {
++        [PreserveSig]
++        int Activate(ref Guid iid, int dwClsCtx, IntPtr pActivationParams,
++            [MarshalAs(UnmanagedType.IUnknown)] out object ppInterface);
++    }
++
++    [ComImport]
++    [Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F")]
++    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
++    private interface IAudioSessionManager2
++    {
++        [PreserveSig]
++        int GetAudioSessionControl(IntPtr AudioSessionGuid, int StreamFlags, out IntPtr SessionControl);
++
++        [PreserveSig]
++        int GetSimpleAudioVolume(IntPtr AudioSessionGuid, int StreamFlags, out IntPtr AudioVolume);
++
++        [PreserveSig]
++        int GetSessionEnumerator(out IAudioSessionEnumerator SessionEnum);
++    }
++
++    [ComImport]
++    [Guid("E2F5BB11-0570-40CA-ACDD-3AA01277DEE8")]
++    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
++    private interface IAudioSessionEnumerator
++    {
++        [PreserveSig]
++        int GetCount(out int SessionCount);
++
++        [PreserveSig]
++        int GetSession(int SessionCount, out IAudioSessionControl Session);
++    }
++
++    [ComImport]
++    [Guid("F4B1A599-7266-4319-A8CA-E70ACB11E8CD")]
++    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
++    private interface IAudioSessionControl
++    {
++        [PreserveSig]
++        int GetState(out int pRetVal);
++
++        [PreserveSig]
++        int GetDisplayName([MarshalAs(UnmanagedType.LPWStr)] out string pRetVal);
++
++        [PreserveSig]
++        int SetDisplayName([MarshalAs(UnmanagedType.LPWStr)] string Value, ref Guid EventContext);
++
++        [PreserveSig]
++        int GetIconPath([MarshalAs(UnmanagedType.LPWStr)] out string pRetVal);
++
++        [PreserveSig]
++        int SetIconPath([MarshalAs(UnmanagedType.LPWStr)] string Value, ref Guid EventContext);
++
++        [PreserveSig]
++        int GetGroupingParam(out Guid pRetVal);
++
++        [PreserveSig]
++        int SetGroupingParam(ref Guid Override, ref Guid EventContext);
++
++        [PreserveSig]
++        int RegisterAudioSessionNotification(IntPtr NewNotifications);
++
++        [PreserveSig]
++        int UnregisterAudioSessionNotification(IntPtr NewNotifications);
++    }
++
++    [ComImport]
++    [Guid("bfb7ff88-7239-4fc9-8fa2-07c950be9c6d")]
++    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
++    private interface IAudioSessionControl2
++    {
++        [PreserveSig]
++        int GetState(out int pRetVal);
++
++        [PreserveSig]
++        int GetDisplayName([MarshalAs(UnmanagedType.LPWStr)] out string pRetVal);
++
++        [PreserveSig]
++        int SetDisplayName([MarshalAs(UnmanagedType.LPWStr)] string Value, ref Guid EventContext);
++
++        [PreserveSig]
++        int GetIconPath([MarshalAs(UnmanagedType.LPWStr)] out string pRetVal);
++
++        [PreserveSig]
++        int SetIconPath([MarshalAs(UnmanagedType.LPWStr)] string Value, ref Guid EventContext);
++
++        [PreserveSig]
++        int GetGroupingParam(out Guid pRetVal);
++
++        [PreserveSig]
++        int SetGroupingParam(ref Guid Override, ref Guid EventContext);
++
++        [PreserveSig]
++        int RegisterAudioSessionNotification(IntPtr NewNotifications);
++
++        [PreserveSig]
++        int UnregisterAudioSessionNotification(IntPtr NewNotifications);
++
++        [PreserveSig]
++        int GetSessionIdentifier([MarshalAs(UnmanagedType.LPWStr)] out string pRetVal);
++
++        [PreserveSig]
++        int GetSessionInstanceIdentifier([MarshalAs(UnmanagedType.LPWStr)] out string pRetVal);
++
++        [PreserveSig]
++        int GetProcessId(out uint pRetVal);
++
++        [PreserveSig]
++        int IsSystemSoundsSession();
++
++        [PreserveSig]
++        int SetDuckingPreference([MarshalAs(UnmanagedType.Bool)] bool optOut);
++    }
++
++    [ComImport]
++    [Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8")]
++    [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
++    private interface ISimpleAudioVolume
++    {
++        [PreserveSig]
++        int SetMasterVolume(float fLevel, ref Guid EventContext);
++
++        [PreserveSig]
++        int GetMasterVolume(out float pfLevel);
++
++        [PreserveSig]
++        int SetMute([MarshalAs(UnmanagedType.Bool)] bool bMute, ref Guid EventContext);
++
++        [PreserveSig]
++        int GetMute([MarshalAs(UnmanagedType.Bool)] out bool pbMute);
++    }
++}
++#endif
 diff --git a/Skua.App.Avalonia/Services/DialogService.cs b/Skua.App.Avalonia/Services/DialogService.cs
 index ce9651f..9fa0b23 100644
 --- a/Skua.App.Avalonia/Services/DialogService.cs
@@ -47314,22 +46701,91 @@ index 0000000..ca8432c
 +    }
 +}
 diff --git a/Skua.App.Avalonia/Services/HotKeyService.cs b/Skua.App.Avalonia/Services/HotKeyService.cs
-index 6885b71..efc33ad 100644
+index 6885b71..39df767 100644
 --- a/Skua.App.Avalonia/Services/HotKeyService.cs
 +++ b/Skua.App.Avalonia/Services/HotKeyService.cs
-@@ -239,11 +239,14 @@ public class HotKeyService : IHotKeyService, IDisposable
-             hotkeys.Add("OpenConsole|Ctrl+Shift+C");
-             hotkeys.Add("SearchScripts|Ctrl+Shift+F");
-             hotkeys.Add("OpenQuickLaunch|Ctrl+Shift+L");
--            return;
+@@ -187,6 +187,28 @@ public class HotKeyService : IHotKeyService, IDisposable
+ 
+     private void EnsureDefaultBindingsExist(StringCollection hotkeys)
+     {
++        StringCollection seeded = _settingsService.Get<StringCollection>("SeededDefaultHotKeys") ?? new StringCollection();
++        bool seededChanged = false;
++
++        bool IsSeeded(string name)
++        {
++            foreach (string? entry in seeded)
++            {
++                if (string.Equals(entry, name, StringComparison.OrdinalIgnoreCase))
++                    return true;
++            }
++            return false;
++        }
++
++        void MarkSeeded(string name)
++        {
++            if (!IsSeeded(name))
++            {
++                seeded.Add(name);
++                seededChanged = true;
++            }
++        }
++
+         void EnsureDefaultGesture(string name, string gesture)
+         {
+             for (int i = 0; i < hotkeys.Count; i++)
+@@ -199,6 +221,8 @@ public class HotKeyService : IHotKeyService, IDisposable
+                 if (parts.Length == 0 || !parts[0].Equals(name, StringComparison.OrdinalIgnoreCase))
+                     continue;
+ 
++                MarkSeeded(name);
++
+                 // An explicit Unassigned value is a user choice and must survive reloads.
+                 if (parts.Length < 2 || string.IsNullOrWhiteSpace(parts[1]))
+                 {
+@@ -218,6 +242,10 @@ public class HotKeyService : IHotKeyService, IDisposable
+                 return;
+             }
+ 
++            // If this default hotkey was already seeded previously, the user deleted it intentionally.
++            if (IsSeeded(name))
++                return;
++
+             bool alreadyAssigned = hotkeys.Cast<string?>().Any(existing =>
+             {
+                 if (string.IsNullOrWhiteSpace(existing))
+@@ -228,22 +256,23 @@ public class HotKeyService : IHotKeyService, IDisposable
+                     && existingParts[1].Equals(gesture, StringComparison.OrdinalIgnoreCase);
+             });
+             hotkeys.Add($"{name}|{(alreadyAssigned ? "Unassigned" : gesture)}");
++            MarkSeeded(name);
          }
  
+-        if (hotkeys.Count == 0)
+-        {
+-            hotkeys.Add("ToggleScript|F5");
+-            hotkeys.Add("OpenBank|F2");
+-            hotkeys.Add("LoadScript|F4");
+-            hotkeys.Add("ToggleLagKiller|F6");
+-            hotkeys.Add("OpenConsole|Ctrl+Shift+C");
+-            hotkeys.Add("SearchScripts|Ctrl+Shift+F");
+-            hotkeys.Add("OpenQuickLaunch|Ctrl+Shift+L");
+-            return;
+-        }
+-
++        EnsureDefaultGesture("ToggleScript", "F5");
          EnsureDefaultGesture("OpenBank", "F2");
++        EnsureDefaultGesture("LoadScript", "F4");
++        EnsureDefaultGesture("ToggleLagKiller", "F6");
++        EnsureDefaultGesture("OpenConsole", "Ctrl+Shift+C");
++        EnsureDefaultGesture("SearchScripts", "Ctrl+Shift+F");
          EnsureDefaultGesture("OpenQuickLaunch", "Ctrl+Shift+L");
 +        EnsureDefaultGesture("ToggleFullScreen", "F11");
 +        EnsureDefaultGesture("ToggleGameFullScreen", "Shift+F11");
 +        EnsureDefaultGesture("ToggleToolbarFullScreen", "Ctrl+Shift+F11");
 +        EnsureDefaultGesture("OpenCommandPalette", "Ctrl+K");
++
++        if (seededChanged)
++            _settingsService.Set("SeededDefaultHotKeys", seeded);
      }
  
      private void AttachMainWindow()
@@ -47452,7 +46908,7 @@ index e0beda1..09dc344 100644
          {
              if (_managedWindowFactories.TryGetValue(key, out var factory))
 diff --git a/Skua.App.Avalonia/Skua.App.Avalonia.csproj b/Skua.App.Avalonia/Skua.App.Avalonia.csproj
-index 76e116c..75d48ce 100644
+index 76e116c..6d39a8e 100644
 --- a/Skua.App.Avalonia/Skua.App.Avalonia.csproj
 +++ b/Skua.App.Avalonia/Skua.App.Avalonia.csproj
 @@ -9,8 +9,8 @@
@@ -47482,15 +46938,7 @@ index 76e116c..75d48ce 100644
      <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
          <Reference Include="AxInterop.ShockwaveFlashObjects">
              <HintPath>Assemblies\AxInterop.ShockwaveFlashObjects.dll</HintPath>
-@@ -44,6 +53,7 @@
-         <PackageReference Include="Material.Icons" />
-         <PackageReference Include="Material.Icons.Avalonia" />
-         <PackageReference Include="CoreHook" />
-+        <PackageReference Include="Microsoft.Web.WebView2" Condition="$([MSBuild]::IsOSPlatform('Windows'))" />
-     </ItemGroup>
- 
-     <ItemGroup>
-@@ -54,6 +64,8 @@
+@@ -54,6 +63,8 @@
      </ItemGroup>
      
      <ItemGroup>
@@ -47499,6 +46947,227 @@ index 76e116c..75d48ce 100644
          <Content Include="QuestData.json">
            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
          </Content>
+diff --git a/Skua.App.Avalonia/ViewModels/AdvancedSkills/AuraCheckViewModel.cs b/Skua.App.Avalonia/ViewModels/AdvancedSkills/AuraCheckViewModel.cs
+index f30483c..9699951 100644
+--- a/Skua.App.Avalonia/ViewModels/AdvancedSkills/AuraCheckViewModel.cs
++++ b/Skua.App.Avalonia/ViewModels/AdvancedSkills/AuraCheckViewModel.cs
+@@ -16,6 +16,7 @@ public partial class AuraCheckViewModel : ObservableRecipient
+         StackCount = check.StackCount;
+         IsGreater = check.IsGreater;
+         AuraTargetIndex = check.AuraTargetIndex;
++        IsTimeRemaining = check.IsTimeRemaining;
+     }
+ 
+     [ObservableProperty]
+@@ -40,6 +41,9 @@ public partial class AuraCheckViewModel : ObservableRecipient
+     [ObservableProperty]
+     private int _auraTargetIndex = 0;
+ 
++    [ObservableProperty]
++    private bool _isTimeRemaining;
++
+     public string AuraTarget => AuraTargetIndex == 1 ? "target" : "self";
+ 
+     public AuraCheck ToAuraCheck()
+@@ -49,7 +53,8 @@ public partial class AuraCheckViewModel : ObservableRecipient
+             AuraName = AuraName,
+             StackCount = StackCount,
+             Greater = IsGreater,
+-            AuraTarget = AuraTarget
++            AuraTarget = AuraTarget,
++            IsTimeRemaining = IsTimeRemaining
+         };
+     }
+ 
+@@ -60,7 +65,8 @@ public partial class AuraCheckViewModel : ObservableRecipient
+             AuraName = check.AuraName,
+             StackCount = check.StackCount,
+             IsGreater = check.Greater,
+-            AuraTargetIndex = check.AuraTarget.Equals("target", StringComparison.OrdinalIgnoreCase) ? 1 : 0
++            AuraTargetIndex = check.AuraTarget.Equals("target", StringComparison.OrdinalIgnoreCase) ? 1 : 0,
++            IsTimeRemaining = check.IsTimeRemaining
+         };
+     }
+ }
+diff --git a/Skua.App.Avalonia/ViewModels/AdvancedSkills/SavedAdvancedSkillsViewModel.cs b/Skua.App.Avalonia/ViewModels/AdvancedSkills/SavedAdvancedSkillsViewModel.cs
+index 3fb39e2..b939e69 100644
+--- a/Skua.App.Avalonia/ViewModels/AdvancedSkills/SavedAdvancedSkillsViewModel.cs
++++ b/Skua.App.Avalonia/ViewModels/AdvancedSkills/SavedAdvancedSkillsViewModel.cs
+@@ -164,9 +164,12 @@ public partial class SavedAdvancedSkillsViewModel : ObservableRecipient
+         recipient._advancedSkillContainer.TryOverride(message.AdvSkill);
+         Task.Delay(1000).ContinueWith(_ =>
+         {
+-            recipient._loadedSkills = null;
+-            recipient.OnPropertyChanged(nameof(recipient.LoadedSkills));
+-            recipient.RefreshFilteredSkills();
++            global::Avalonia.Threading.Dispatcher.UIThread.Post(() =>
++            {
++                recipient._loadedSkills = null;
++                recipient.OnPropertyChanged(nameof(recipient.LoadedSkills));
++                recipient.RefreshFilteredSkills();
++            });
+         });
+     }
+ 
+diff --git a/Skua.App.Avalonia/ViewModels/AdvancedSkills/SkillItemViewModel.cs b/Skua.App.Avalonia/ViewModels/AdvancedSkills/SkillItemViewModel.cs
+index ee7d012..30b8999 100644
+--- a/Skua.App.Avalonia/ViewModels/AdvancedSkills/SkillItemViewModel.cs
++++ b/Skua.App.Avalonia/ViewModels/AdvancedSkills/SkillItemViewModel.cs
+@@ -36,7 +36,7 @@ public class SkillItemViewModel : ObservableObject
+         Skill = int.Parse(skill.AsSpan(0, 1));
+         string rest = skill[1..].Trim();
+         bool useRule = false, healthGreater = false, manaGreater = false, auraGreater = false, skip = false;
+-        bool healthIsPercentage = true, manaIsPercentage = true, partyHealthIsPercentage = true, partyHealthGreater = false;
++        bool healthIsPercentage = true, manaIsPercentage = true, partyHealthIsPercentage = true, partyHealthGreater = false, auraIsTimeRemaining = false;
+         int waitVal = 0, healthVal = 0, manaVal = 0, auraTargetIndex = 0, partyHealthVal = 0;
+         float auraVal = 0;
+         string auraName = string.Empty;
+@@ -170,9 +170,24 @@ public class SkillItemViewModel : ObservableObject
+                 if (valueStart < pos && float.TryParse(rest[valueStart..pos], out float mauraValParsed))
+                     mauraVal = mauraValParsed;
+ 
++                bool mauraIsTimeRemaining = false;
++                if (pos < rest.Length && rest[pos] is 't' or 'T')
++                {
++                    mauraIsTimeRemaining = true;
++                    pos++;
++                }
++
+                 while (pos < rest.Length && rest[pos] == ' ')
+                     pos++;
+ 
++                if (pos < rest.Length && rest[pos] is 't' or 'T')
++                {
++                    auraIsTimeRemaining = true;
++                    pos++;
++                    while (pos < rest.Length && rest[pos] == ' ')
++                        pos++;
++                }
++
+                 if (pos < rest.Length && char.IsLetter(rest[pos]))
+                 {
+                     int targetEnd = pos;
+@@ -206,7 +221,8 @@ public class SkillItemViewModel : ObservableObject
+                         AuraName = mauraName,
+                         StackCount = mauraVal,
+                         IsGreater = mauraGreater,
+-                        AuraTargetIndex = mauraTargetIndex
++                        AuraTargetIndex = mauraTargetIndex,
++                        IsTimeRemaining = mauraIsTimeRemaining
+                     });
+                 }
+ 
+@@ -326,6 +342,14 @@ public class SkillItemViewModel : ObservableObject
+                 while (pos < rest.Length && rest[pos] == ' ')
+                     pos++;
+ 
++                if (pos < rest.Length && rest[pos] is 't' or 'T')
++                {
++                    auraIsTimeRemaining = true;
++                    pos++;
++                    while (pos < rest.Length && rest[pos] == ' ')
++                        pos++;
++                }
++
+                 if (pos < rest.Length && char.IsLetter(rest[pos]))
+                 {
+                     int targetEnd = pos;
+@@ -368,6 +392,7 @@ public class SkillItemViewModel : ObservableObject
+             AuraUseValue = multiAuraChecks.Count > 0 ? 0 : auraVal,
+             AuraTargetIndex = auraTargetIndex,
+             AuraName = multiAuraChecks.Count > 0 ? string.Empty : auraName,
++            AuraIsTimeRemaining = multiAuraChecks.Count > 0 ? false : auraIsTimeRemaining,
+             SkipUseBool = skip,
+             MultiAuraBool = multiAuraChecks.Count > 0,
+             MultiAuraOperatorIndex = multiAuraOp
+@@ -415,7 +440,7 @@ public class SkillItemViewModel : ObservableObject
+         if (UseRules.HealthUseValue != 0)
+         {
+             bob.Append(" - [Health");
+-            _ = UseRules.HealthGreaterThanBool ? bob.Append(" > ") : bob.Append(" < ");
++            _ = UseRules.HealthGreaterThanBool ? bob.Append(" ≥ ") : bob.Append(" ≤ ");
+             bob.Append(UseRules.HealthUseValue);
+             bob.Append(UseRules.HealthIsPercentage ? "%]" : "#]");
+         }
+@@ -423,7 +448,7 @@ public class SkillItemViewModel : ObservableObject
+         if (UseRules.ManaUseValue != 0)
+         {
+             bob.Append(" - [Mana");
+-            _ = UseRules.ManaGreaterThanBool ? bob.Append(" > ") : bob.Append(" < ");
++            _ = UseRules.ManaGreaterThanBool ? bob.Append(" ≥ ") : bob.Append(" ≤ ");
+             bob.Append(UseRules.ManaUseValue);
+             bob.Append(UseRules.ManaIsPercentage ? "%]" : "#]");
+         }
+@@ -431,7 +456,7 @@ public class SkillItemViewModel : ObservableObject
+         if (UseRules.PartyMemberHealthUseValue != 0)
+         {
+             bob.Append(" - [Party HP");
+-            _ = UseRules.PartyMemberHealthGreaterThanBool ? bob.Append(" > ") : bob.Append(" < ");
++            _ = UseRules.PartyMemberHealthGreaterThanBool ? bob.Append(" ≥ ") : bob.Append(" ≤ ");
+             bob.Append(UseRules.PartyMemberHealthUseValue);
+             bob.Append(UseRules.PartyMemberHealthIsPercentage ? "%]" : "#]");
+         }
+@@ -447,7 +472,7 @@ public class SkillItemViewModel : ObservableObject
+             foreach (AuraCheckViewModel check in UseRules.MultiAuraChecks)
+             {
+                 string target = check.AuraTargetIndex == 1 ? "Tgt" : "Self";
+-                bob.Append($" '{check.AuraName}'{(check.IsGreater ? ">" : "<")}{check.StackCount}");
++                bob.Append($" '{check.AuraName}'{(check.IsGreater ? "≥" : "≤")}{check.StackCount}{(check.IsTimeRemaining ? "s" : string.Empty)}");
+             }
+             bob.Append(']');
+         }
+@@ -457,8 +482,10 @@ public class SkillItemViewModel : ObservableObject
+             bob.Append($" - [Aura ({target})");
+             if (!string.IsNullOrEmpty(UseRules.AuraName))
+                 bob.Append($" '{UseRules.AuraName}'");
+-            _ = UseRules.AuraGreaterThanBool ? bob.Append(" > ") : bob.Append(" < ");
++            _ = UseRules.AuraGreaterThanBool ? bob.Append(" ≥ ") : bob.Append(" ≤ ");
+             bob.Append(UseRules.AuraUseValue);
++            if (UseRules.AuraIsTimeRemaining)
++                bob.Append('s');
+             bob.Append(']');
+         }
+ 
+@@ -494,13 +521,15 @@ public class SkillItemViewModel : ObservableObject
+                 AuraCheckViewModel check = UseRules.MultiAuraChecks[i];
+                 string suffix = i < UseRules.MultiAuraChecks.Count - 1 ? opChar : "";
+                 string target = check.AuraTargetIndex == 1 ? " TARGET" : string.Empty;
+-                bob.Append($" MA{(check.IsGreater ? ">" : "<")}\"{check.AuraName}\" {check.StackCount}{target}{suffix}");
++                string unit = check.IsTimeRemaining ? "t" : string.Empty;
++                bob.Append($" MA{(check.IsGreater ? ">" : "<")}\"{check.AuraName}\" {check.StackCount}{unit}{target}{suffix}");
+             }
+         }
+         else if (!string.IsNullOrEmpty(UseRules.AuraName))
+         {
+             string target = UseRules.AuraTargetIndex == 1 ? " TARGET" : string.Empty;
+-            bob.Append($" A{(UseRules.AuraGreaterThanBool ? ">" : "<")}\"{UseRules.AuraName}\" {UseRules.AuraUseValue}{target}");
++            string unit = UseRules.AuraIsTimeRemaining ? "t" : string.Empty;
++            bob.Append($" A{(UseRules.AuraGreaterThanBool ? ">" : "<")}\"{UseRules.AuraName}\" {UseRules.AuraUseValue}{unit}{target}");
+         }
+         if (UseRules.SkipUseBool)
+             bob.Append('S');
+diff --git a/Skua.App.Avalonia/ViewModels/AdvancedSkills/SkillRulesViewModel.cs b/Skua.App.Avalonia/ViewModels/AdvancedSkills/SkillRulesViewModel.cs
+index feed291..bca534c 100644
+--- a/Skua.App.Avalonia/ViewModels/AdvancedSkills/SkillRulesViewModel.cs
++++ b/Skua.App.Avalonia/ViewModels/AdvancedSkills/SkillRulesViewModel.cs
+@@ -25,6 +25,7 @@ public partial class SkillRulesViewModel : ObservableRecipient
+         AuraUseValue = rules.AuraUseValue;
+         AuraTargetIndex = rules.AuraTargetIndex;
+         AuraName = rules.AuraName;
++        AuraIsTimeRemaining = rules.AuraIsTimeRemaining;
+         SkipUseBool = rules.SkipUseBool;
+         PartyMemberHealthGreaterThanBool = rules.PartyMemberHealthGreaterThanBool;
+         PartyMemberHealthUseValue = rules.PartyMemberHealthUseValue;
+@@ -87,6 +88,9 @@ public partial class SkillRulesViewModel : ObservableRecipient
+     [ObservableProperty]
+     private bool _skipUseBool;
+ 
++    [ObservableProperty]
++    private bool _auraIsTimeRemaining;
++
+     [ObservableProperty]
+     private bool _auraGreaterThanBool = true;
+ 
 diff --git a/Skua.App.Avalonia/ViewModels/CoreBotsOptions/CoreBotsViewModel.Accounts.cs b/Skua.App.Avalonia/ViewModels/CoreBotsOptions/CoreBotsViewModel.Accounts.cs
 new file mode 100644
 index 0000000..94d93c6
@@ -48889,6 +48558,144 @@ index a9b5676..9df3836 100644
      public IScriptManager ScriptManager { get; }
  
      public string ToggleScriptText => ScriptManager.ScriptRunning ? "Stop Script" : "Start Script";
+diff --git a/Skua.App.Avalonia/Views/AdvancedSkillsView.axaml b/Skua.App.Avalonia/Views/AdvancedSkillsView.axaml
+index 7e68665..f92565d 100644
+--- a/Skua.App.Avalonia/Views/AdvancedSkillsView.axaml
++++ b/Skua.App.Avalonia/Views/AdvancedSkillsView.axaml
+@@ -34,7 +34,7 @@
+                                            Minimum="0"
+                                            Maximum="5000"
+                                            Increment="10"
+-                                           Value="{Binding CurrentSkillTimeout}" />
++                                           Value="{Binding CurrentSkillTimeout, TargetNullValue=0}" />
+                         </StackPanel>
+                     </Border>
+                     
+@@ -174,7 +174,7 @@
+                                                    Tag="Health"
+                                                    Minimum="0"
+                                                    Maximum="100"
+-                                                   Value="{Binding UseRules.HealthUseValue}" />
++                                                   Value="{Binding UseRules.HealthUseValue, TargetNullValue=0}" />
+                                     <ToggleButton Grid.Column="2"
+                                                   Classes="value-type"
+                                                   VerticalAlignment="Bottom"
+@@ -194,7 +194,7 @@
+                                                    Tag="Mana"
+                                                    Minimum="0"
+                                                    Maximum="100"
+-                                                   Value="{Binding UseRules.ManaUseValue}" />
++                                                   Value="{Binding UseRules.ManaUseValue, TargetNullValue=0}" />
+                                     <ToggleButton Grid.Column="2"
+                                                   Classes="value-type"
+                                                   VerticalAlignment="Bottom"
+@@ -214,7 +214,7 @@
+                                                    Tag="Party HP"
+                                                    Minimum="0"
+                                                    Maximum="100"
+-                                                   Value="{Binding UseRules.PartyMemberHealthUseValue}" />
++                                                   Value="{Binding UseRules.PartyMemberHealthUseValue, TargetNullValue=0}" />
+                                     <ToggleButton Grid.Column="2"
+                                                   Classes="value-type"
+                                                   VerticalAlignment="Bottom"
+@@ -239,7 +239,7 @@
+                                 </Grid>
+ 
+                                 <!-- Single Aura Row -->
+-                                <Grid Grid.Row="4" ColumnDefinitions="Auto,2*,*,Auto" ColumnSpacing="6" IsVisible="{Binding !UseRules.MultiAuraBool}">
++                                <Grid Grid.Row="4" ColumnDefinitions="Auto,2*,*,Auto,Auto" ColumnSpacing="6" IsVisible="{Binding !UseRules.MultiAuraBool}">
+                                     <ToggleButton Grid.Column="0"
+                                                   Classes="compare"
+                                                   VerticalAlignment="Bottom"
+@@ -251,9 +251,14 @@
+                                              Text="{Binding UseRules.AuraName}" />
+                                     <TextBox Grid.Column="2"
+                                              Classes="bottom-line"
+-                                             PlaceholderText="Stacks"
++                                             PlaceholderText="Stacks / Secs"
+                                              Text="{Binding UseRules.AuraUseValue}" />
+-                                    <ComboBox Grid.Column="3"
++                                    <ToggleButton Grid.Column="3"
++                                                  Classes="aura-mode"
++                                                  VerticalAlignment="Bottom"
++                                                  IsChecked="{Binding UseRules.AuraIsTimeRemaining}"
++                                                  ToolTip.Tip="Aura Value Mode: # (stacks) / s (seconds remaining)" />
++                                    <ComboBox Grid.Column="4"
+                                               MinWidth="90"
+                                               SelectedIndex="{Binding UseRules.AuraTargetIndex}"
+                                               VerticalAlignment="Bottom">
+@@ -266,22 +271,27 @@
+                                 <ItemsControl Grid.Row="5" ItemsSource="{Binding UseRules.MultiAuraChecks}" IsVisible="{Binding UseRules.MultiAuraBool}">
+                                     <ItemsControl.ItemTemplate>
+                                         <DataTemplate x:DataType="vmas:AuraCheckViewModel">
+-                                            <Grid ColumnDefinitions="Auto,2*,*,Auto,Auto" ColumnSpacing="6" Margin="0,3">
++                                            <Grid ColumnDefinitions="Auto,2*,*,Auto,Auto,Auto" ColumnSpacing="6" Margin="0,3">
+                                                 <ToggleButton Grid.Column="0" Classes="compare" VerticalAlignment="Bottom"
+                                                               IsChecked="{Binding IsGreater}"
+                                                               ToolTip.Tip="Comparison: ≥ (greater or equal) / ≤ (less or equal)" />
+                                                 <TextBox Grid.Column="1" Classes="bottom-line" PlaceholderText="Aura name" 
+                                                          Text="{Binding AuraName}" />
+-                                                <TextBox Grid.Column="2" Classes="bottom-line" PlaceholderText="Stacks" 
++                                                <TextBox Grid.Column="2" Classes="bottom-line" PlaceholderText="Stacks / Secs" 
+                                                          Text="{Binding StackCount}" />
+-                                                <ComboBox Grid.Column="3"
++                                                <ToggleButton Grid.Column="3"
++                                                              Classes="aura-mode"
++                                                              VerticalAlignment="Bottom"
++                                                              IsChecked="{Binding IsTimeRemaining}"
++                                                              ToolTip.Tip="Aura Value Mode: # (stacks) / s (seconds remaining)" />
++                                                <ComboBox Grid.Column="4"
+                                                           MinWidth="90"
+                                                           SelectedIndex="{Binding AuraTargetIndex}"
+                                                           VerticalAlignment="Bottom">
+                                                     <ComboBoxItem Content="Self" />
+                                                     <ComboBoxItem Content="Target" />
+                                                 </ComboBox>
+-                                                <Button Grid.Column="4" Classes="icon" 
++                                                <Button Grid.Column="5" Classes="icon" 
+                                                         VerticalAlignment="Bottom"
+                                                         Command="{Binding $parent[ItemsControl].((vmas:AdvancedSkillEditorViewModel)DataContext).UseRules.RemoveAuraCheckCommand}" 
+                                                         CommandParameter="{Binding}">
+@@ -300,7 +310,7 @@
+                                                    Minimum="0"
+                                                    Maximum="5000"
+                                                    Increment="10"
+-                                                   Value="{Binding UseRules.WaitUseValue}" />
++                                                   Value="{Binding UseRules.WaitUseValue, TargetNullValue=0}" />
+                                 </Grid>
+ 
+                                 <!-- Skill Key Buttons (0-5) -->
+diff --git a/Skua.App.Avalonia/Views/AdvancedSkillsView.axaml.cs b/Skua.App.Avalonia/Views/AdvancedSkillsView.axaml.cs
+index 4e3237a..17a1413 100644
+--- a/Skua.App.Avalonia/Views/AdvancedSkillsView.axaml.cs
++++ b/Skua.App.Avalonia/Views/AdvancedSkillsView.axaml.cs
+@@ -1,12 +1,25 @@
+ using Avalonia.Controls;
+ using Avalonia.Input;
++using Avalonia.Interactivity;
++using Avalonia.Threading;
++using Avalonia.VisualTree;
+ using Skua.App.Avalonia.ViewModels.AdvancedSkills;
+ 
+ namespace Skua.App.Avalonia.Views;
+ 
+ public partial class AdvancedSkillsView : UserControl
+ {
+-    public AdvancedSkillsView() => InitializeComponent();
++    public AdvancedSkillsView()
++    {
++        InitializeComponent();
++        AddHandler(GotFocusEvent, OnDescendantGotFocus, RoutingStrategies.Bubble);
++    }
++
++    private static void OnDescendantGotFocus(object? sender, FocusChangedEventArgs e)
++    {
++        if (e.Source is TextBox tb && tb.FindAncestorOfType<NumericUpDown>() is not null)
++            Dispatcher.UIThread.Post(tb.SelectAll, DispatcherPriority.Input);
++    }
+ 
+     private void OnSkillDoubleTapped(object? sender, TappedEventArgs e)
+     {
 diff --git a/Skua.App.Avalonia/Views/CommandPaletteWindow.cs b/Skua.App.Avalonia/Views/CommandPaletteWindow.cs
 new file mode 100644
 index 0000000..0cb14ed
@@ -49158,6 +48965,194 @@ index ca1d6c2..2dcb54d 100644
                   VerticalAlignment="Center" Foreground="{DynamicResource SkuaMutedTextBrush}" />
        <Button Grid.Column="3" Classes="skua-button skua-primary w112" Command="{Binding SaveOptionsCommand}" ToolTip.Tip="Keep these options for next time">
          <StackPanel Orientation="Horizontal" Spacing="6">
+diff --git a/Skua.App.Avalonia/Views/MainWindow.Volume.cs b/Skua.App.Avalonia/Views/MainWindow.Volume.cs
+new file mode 100644
+index 0000000..def16d0
+--- /dev/null
++++ b/Skua.App.Avalonia/Views/MainWindow.Volume.cs
+@@ -0,0 +1,182 @@
++using System;
++using Avalonia.Controls;
++using Avalonia.Controls.Primitives;
++using Avalonia.Interactivity;
++using Avalonia.Threading;
++using CommunityToolkit.Mvvm.DependencyInjection;
++using Material.Icons;
++using Skua.App.Avalonia.Services;
++using Skua.Core.Interfaces;
++
++namespace Skua.App.Avalonia.Views;
++
++public partial class MainWindow
++{
++    private const string SettingKeyAppVolume = "ApplicationVolume";
++    private const string SettingKeyAppMuted = "ApplicationMuted";
++    private const string SettingKeyAutoMuteHeadless = "AutoMuteHeadlessTabs";
++
++    private int _appVolume = 100;
++    private bool _appMuted;
++    private bool _autoMuteHeadless = true;
++    private bool _isHeadless;
++    private bool _initializingVolumeBar;
++    private DispatcherTimer? _volumeSyncTimer;
++
++    private bool EffectiveAppMuted => _appMuted || (_autoMuteHeadless && _isHeadless);
++
++    private void InitializeVolumeBar()
++    {
++        ISettingsService? settings = Ioc.Default.GetService<ISettingsService>();
++        if (settings is not null)
++        {
++            _appVolume = Math.Clamp(settings.Get(SettingKeyAppVolume, 100), 0, 100);
++            _appMuted = settings.Get(SettingKeyAppMuted, false);
++            _autoMuteHeadless = settings.Get(SettingKeyAutoMuteHeadless, true);
++        }
++
++        _isHeadless = _options.IsHeadlessNow();
++        ConfigureVolumeContextMenu();
++
++        _initializingVolumeBar = true;
++        try
++        {
++            if (VolumeSlider is not null)
++                VolumeSlider.Value = _appVolume;
++            UpdateVolumeBarVisuals();
++        }
++        finally
++        {
++            _initializingVolumeBar = false;
++        }
++
++        ApplyApplicationAudioVolume();
++        UpdateVolumeSyncTimer();
++        Closed += (_, _) => _volumeSyncTimer?.Stop();
++    }
++
++    private void ConfigureVolumeContextMenu()
++    {
++        if (VolumeBarPanel is null)
++            return;
++
++        var autoMuteItem = new MenuItem
++        {
++            Header = "Auto-mute when headless",
++            ToggleType = MenuItemToggleType.CheckBox,
++            IsChecked = _autoMuteHeadless
++        };
++        autoMuteItem.Click += (_, _) =>
++        {
++            _autoMuteHeadless = !_autoMuteHeadless;
++            autoMuteItem.IsChecked = _autoMuteHeadless;
++            Ioc.Default.GetService<ISettingsService>()?.Set(SettingKeyAutoMuteHeadless, _autoMuteHeadless);
++            UpdateVolumeBarVisuals();
++            ApplyApplicationAudioVolume();
++            UpdateVolumeSyncTimer();
++        };
++
++        var menu = new ContextMenu();
++        menu.Items.Add(autoMuteItem);
++        menu.Opening += (_, _) => autoMuteItem.IsChecked = _autoMuteHeadless;
++        VolumeBarPanel.ContextMenu = menu;
++    }
++
++    internal void OnHeadlessStateChanged(bool isHeadless)
++    {
++        if (_isHeadless == isHeadless)
++            return;
++
++        _isHeadless = isHeadless;
++        if (!_autoMuteHeadless)
++            return;
++
++        UpdateVolumeBarVisuals();
++        ApplyApplicationAudioVolume();
++        UpdateVolumeSyncTimer();
++    }
++
++    private void VolumeMuteButton_Click(object? sender, RoutedEventArgs e)
++    {
++        _appMuted = !_appMuted;
++        SaveAndApplyVolume();
++    }
++
++    private void VolumeSlider_ValueChanged(object? sender, RangeBaseValueChangedEventArgs e)
++    {
++        if (_initializingVolumeBar)
++            return;
++
++        int nextVolume = Math.Clamp((int)Math.Round(e.NewValue), 0, 100);
++        if (nextVolume == _appVolume && !(_appMuted && nextVolume > 0))
++            return;
++
++        _appVolume = nextVolume;
++        if (_appVolume > 0 && _appMuted)
++            _appMuted = false;
++
++        SaveAndApplyVolume();
++    }
++
++    private void SaveAndApplyVolume()
++    {
++        UpdateVolumeBarVisuals();
++
++        ISettingsService? settings = Ioc.Default.GetService<ISettingsService>();
++        if (settings is not null)
++        {
++            settings.Set(SettingKeyAppVolume, _appVolume);
++            settings.Set(SettingKeyAppMuted, _appMuted);
++        }
++
++        ApplyApplicationAudioVolume();
++        UpdateVolumeSyncTimer();
++    }
++
++    private void UpdateVolumeBarVisuals()
++    {
++        bool effectiveMuted = EffectiveAppMuted;
++        if (VolumePercentText is not null)
++            VolumePercentText.Text = effectiveMuted ? "Muted" : $"{_appVolume}%";
++
++        if (VolumeMuteIcon is not null)
++        {
++            VolumeMuteIcon.Kind = (effectiveMuted || _appVolume == 0)
++                ? MaterialIconKind.VolumeOff
++                : _appVolume <= 33
++                    ? MaterialIconKind.VolumeLow
++                    : _appVolume <= 66
++                        ? MaterialIconKind.VolumeMedium
++                        : MaterialIconKind.VolumeHigh;
++        }
++    }
++
++    private void ApplyApplicationAudioVolume()
++    {
++#if IS_WINDOWS
++        AppAudioService.SetProcessTreeVolume(_appVolume / 100f, EffectiveAppMuted);
++#endif
++    }
++
++    private void UpdateVolumeSyncTimer()
++    {
++        bool needsSync = EffectiveAppMuted || _appVolume < 100;
++        if (!needsSync)
++        {
++            _volumeSyncTimer?.Stop();
++            return;
++        }
++
++        if (_volumeSyncTimer is null)
++        {
++            _volumeSyncTimer = new DispatcherTimer
++            {
++                Interval = TimeSpan.FromSeconds(2)
++            };
++            _volumeSyncTimer.Tick += (_, _) => ApplyApplicationAudioVolume();
++        }
++
++        if (!_volumeSyncTimer.IsEnabled)
++            _volumeSyncTimer.Start();
++    }
++}
 diff --git a/Skua.App.Avalonia/Views/MainWindow.Websites.cs b/Skua.App.Avalonia/Views/MainWindow.Websites.cs
 new file mode 100644
 index 0000000..a9961a4
@@ -49609,15 +49604,143 @@ index 0000000..a9961a4
 +    }
 +}
 diff --git a/Skua.App.Avalonia/Views/MainWindow.axaml b/Skua.App.Avalonia/Views/MainWindow.axaml
-index 874618c..8923288 100644
+index 874618c..e615cc7 100644
 --- a/Skua.App.Avalonia/Views/MainWindow.axaml
 +++ b/Skua.App.Avalonia/Views/MainWindow.axaml
-@@ -118,6 +118,22 @@
+@@ -106,6 +106,125 @@
+ 
+             <Border Width="1" Height="16" Background="{DynamicResource SkuaBorderBrush}" Margin="2,0" VerticalAlignment="Center" />
+ 
++            <!-- Application Volume Bar -->
++            <StackPanel x:Name="VolumeBarPanel"
++                        Orientation="Horizontal"
++                        Spacing="4"
++                        VerticalAlignment="Center"
++                        ToolTip.Tip="Application Volume (Game, Browser &amp; Client)">
++              <Button x:Name="VolumeMuteButton"
++                      Classes="top-nav-item"
++                      Width="26" Height="26"
++                      Padding="0"
++                      Click="VolumeMuteButton_Click"
++                      ToolTip.Tip="Mute / Unmute Application Audio">
++                <materialIcons:MaterialIcon x:Name="VolumeMuteIcon"
++                                            Kind="VolumeHigh"
++                                            Width="14" Height="14"
++                                            HorizontalAlignment="Center"
++                                            VerticalAlignment="Center"
++                                            Foreground="{DynamicResource SkuaTextBrush}" />
++              </Button>
++              <Slider x:Name="VolumeSlider"
++                      Width="74"
++                      Height="26"
++                      MinHeight="26"
++                      Padding="0"
++                      Margin="0"
++                      Minimum="0"
++                      Maximum="100"
++                      Value="100"
++                      TickFrequency="1"
++                      IsSnapToTickEnabled="True"
++                      VerticalAlignment="Center"
++                      Cursor="Hand"
++                      ValueChanged="VolumeSlider_ValueChanged">
++                <Slider.Template>
++                  <ControlTemplate TargetType="Slider">
++                    <Grid VerticalAlignment="Center" Height="26" Background="Transparent">
++                      <Track Name="PART_Track"
++                             Orientation="Horizontal"
++                             Minimum="{TemplateBinding Minimum}"
++                             Maximum="{TemplateBinding Maximum}"
++                             Value="{TemplateBinding Value, Mode=TwoWay}"
++                             VerticalAlignment="Center">
++                        <Track.DecreaseButton>
++                          <RepeatButton Name="PART_DecreaseButton"
++                                        Background="Transparent"
++                                        BorderThickness="0"
++                                        Padding="0"
++                                        Height="26"
++                                        VerticalAlignment="Center"
++                                        HorizontalAlignment="Stretch"
++                                        VerticalContentAlignment="Center"
++                                        HorizontalContentAlignment="Stretch">
++                            <RepeatButton.Template>
++                              <ControlTemplate TargetType="RepeatButton">
++                                <Border Background="Transparent" Height="26">
++                                  <Border Height="4"
++                                          CornerRadius="2,0,0,2"
++                                          VerticalAlignment="Center"
++                                          Background="{DynamicResource SkuaAccentBrush}" />
++                                </Border>
++                              </ControlTemplate>
++                            </RepeatButton.Template>
++                          </RepeatButton>
++                        </Track.DecreaseButton>
++                        <Track.IncreaseButton>
++                          <RepeatButton Name="PART_IncreaseButton"
++                                        Background="Transparent"
++                                        BorderThickness="0"
++                                        Padding="0"
++                                        Height="26"
++                                        VerticalAlignment="Center"
++                                        HorizontalAlignment="Stretch"
++                                        VerticalContentAlignment="Center"
++                                        HorizontalContentAlignment="Stretch">
++                            <RepeatButton.Template>
++                              <ControlTemplate TargetType="RepeatButton">
++                                <Border Background="Transparent" Height="26">
++                                  <Border Height="4"
++                                          CornerRadius="0,2,2,0"
++                                          VerticalAlignment="Center"
++                                          Background="{DynamicResource SkuaBorderBrush}" />
++                                </Border>
++                              </ControlTemplate>
++                            </RepeatButton.Template>
++                          </RepeatButton>
++                        </Track.IncreaseButton>
++                        <Track.Thumb>
++                          <Thumb Width="12"
++                                 Height="12"
++                                 VerticalAlignment="Center"
++                                 Cursor="Hand">
++                            <Thumb.Template>
++                              <ControlTemplate TargetType="Thumb">
++                                <Border Width="12"
++                                        Height="12"
++                                        CornerRadius="6"
++                                        Background="{DynamicResource SkuaTextBrush}"
++                                        BorderBrush="{DynamicResource SkuaAccentBrush}"
++                                        BorderThickness="1.5" />
++                              </ControlTemplate>
++                            </Thumb.Template>
++                          </Thumb>
++                        </Track.Thumb>
++                      </Track>
++                    </Grid>
++                  </ControlTemplate>
++                </Slider.Template>
++              </Slider>
++              <TextBlock x:Name="VolumePercentText"
++                         Text="100%"
++                         Width="36"
++                         FontSize="11"
++                         VerticalAlignment="Center"
++                         TextAlignment="Left"
++                         Foreground="{DynamicResource SkuaMutedTextBrush}" />
++            </StackPanel>
++
++            <Border Width="1" Height="16" Background="{DynamicResource SkuaBorderBrush}" Margin="2,0" VerticalAlignment="Center" />
++
+             <!-- Show Bot Window / Tools Launcher -->
+             <Button Classes="top-nav-item"
+                     Width="28" Height="28"
+@@ -118,6 +237,24 @@
                                            VerticalAlignment="Center"
                                            Foreground="{DynamicResource SkuaTextBrush}" />
              </Button>
-+            <ToggleButton x:Name="ToolbarKeepProportions" IsVisible="False"
-+                          Classes="top-nav-item" Click="ToolbarKeepProportions_Click"
++            <ToggleButton x:Name="ToolbarKeepProportions"
++                          IsVisible="False"
++                          Classes="top-nav-item"
++                          Click="ToolbarKeepProportions_Click"
 +                          AutomationProperties.Name="Keep game proportions"
 +                          ToolTip.Tip="Keep the game's original aspect ratio in toolbar fullscreen">
 +              <TextBlock Text="Keep game proportions" VerticalAlignment="Center" />
@@ -49635,7 +49758,7 @@ index 874618c..8923288 100644
            </StackPanel>
  
            <!-- Top Main Menu Bar (Scripts, Options, Tools & Helpers, Combat, Bank, Diagnostics, Plugins) -->
-@@ -128,7 +144,13 @@
+@@ -128,7 +265,13 @@
          </DockPanel>
        </Border>
  
@@ -49650,7 +49773,7 @@ index 874618c..8923288 100644
              Background="#141414">
          <!-- Keep a native resize gutter clear of the Flash child HWND on the left, right, and bottom edges.
               Standalone only: MainWindow drops it in a tab, where the parent host owns resizing. -->
-@@ -183,6 +205,53 @@
+@@ -183,6 +326,53 @@
                      PointerPressed="ResizeSouthEastGrip_PointerPressed" />
          </Grid>
        </Grid>
@@ -49705,13 +49828,14 @@ index 874618c..8923288 100644
  
    </Grid>
 diff --git a/Skua.App.Avalonia/Views/MainWindow.axaml.cs b/Skua.App.Avalonia/Views/MainWindow.axaml.cs
-index b7f02fa..b4f0d23 100644
+index b7f02fa..1ae3b90 100644
 --- a/Skua.App.Avalonia/Views/MainWindow.axaml.cs
 +++ b/Skua.App.Avalonia/Views/MainWindow.axaml.cs
-@@ -118,9 +118,167 @@ public partial class MainWindow : Window
+@@ -118,9 +118,173 @@ public partial class MainWindow : Window
      private DispatcherTimer? _tabTitleSyncTimer;
      private bool _isFlashLoaded;
      private bool _isTitleBarPermanentlyHidden = false;
++    private const string SettingKeyKeepGameProportions = "KeepGameProportions";
 +    private bool _gameOnly;
 +    private bool _gameOnlySetFullScreen;
 +    private bool _gridView;
@@ -49756,8 +49880,13 @@ index b7f02fa..b4f0d23 100644
 +        UpdateFullscreenChrome();
 +    }
 +
-+    private void ToolbarKeepProportions_Click(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e) =>
++    private void ToolbarKeepProportions_Click(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
++    {
++        Ioc.Default.GetService<ISettingsService>()?.Set(
++            SettingKeyKeepGameProportions,
++            ToolbarKeepProportions.IsChecked == true);
 +        UpdateToolbarFullscreenScaling();
++    }
 +
 +    private void UpdateToolbarFullscreenScaling()
 +    {
@@ -49876,12 +50005,7 @@ index b7f02fa..b4f0d23 100644
      public void HideTitleBar()
      {
          _isTitleBarPermanentlyHidden = true;
-@@ -136,10 +294,30 @@ public partial class MainWindow : Window
-     public MainWindow()
-     {
-         InitializeComponent();
-+        RegisterWebsitePanel();
-         ResizeGripOverlay.IsVisible = HotKeys.HostHwnd == IntPtr.Zero;
+@@ -140,6 +304,25 @@ public partial class MainWindow : Window
          // The resize gutter around the game only serves a standalone window; in a tab it is dead space.
          if (HotKeys.HostHwnd != IntPtr.Zero)
              FlashHost.Margin = new global::Avalonia.Thickness(0);
@@ -49907,7 +50031,16 @@ index b7f02fa..b4f0d23 100644
          _mainViewModel = Ioc.Default.GetRequiredService<MainViewModel>();
          _mainMenuVm = Ioc.Default.GetRequiredService<MainMenuViewModel>();
          _flash = Ioc.Default.GetRequiredService<IFlashUtil>();
-@@ -183,8 +361,94 @@ public partial class MainWindow : Window
+@@ -156,6 +339,8 @@ public partial class MainWindow : Window
+         Skua.Shared.Avalonia.Controls.Shell.WindowTitleBar.SetArtworkPath(Ioc.Default.GetRequiredService<ISettingsService>().GetShared().TitleBarArtworkPath);
+         MainMenuBar.DataContext = _mainMenuVm;
+         ConfigureMainMenu();
++        InitializeVolumeBar();
++        ToolbarKeepProportions.IsChecked = Ioc.Default.GetService<ISettingsService>()?.Get(SettingKeyKeepGameProportions, false) ?? false;
+         RegisterLifecycleHandlers();
+         
+         #if IS_WINDOWS
+@@ -183,8 +368,94 @@ public partial class MainWindow : Window
          MainMenuControl.Items.Clear();
          foreach (MainMenuItemViewModel item in _mainMenuVm.MainMenuItems)
              MainMenuControl.Items.Add(CreateMainMenuItem(item, isTopLevel: true));
@@ -49916,8 +50049,8 @@ index b7f02fa..b4f0d23 100644
 +        if (_flash is Skua.App.Avalonia.Flash.RuffleFlashUtil ruffle)
 +            MainMenuControl.Items.Insert(Math.Max(0, MainMenuControl.Items.Count - 1), CreateGraphicsMenu(ruffle));
 +#endif
-     }
- 
++    }
++
 +#if IS_WINDOWS
 +    /// <summary>
 +    /// VibeSkuffle's Graphics menu: Mugetsu's settings for every account at once (see
@@ -49994,15 +50127,15 @@ index b7f02fa..b4f0d23 100644
 +        _graphicsMenuRefresh = () => Dispatcher.UIThread.Post(Refresh);
 +        ruffle.PlayerSettingsChanged += _graphicsMenuRefresh;
 +        return top;
-+    }
-+
+     }
+ 
 +    private Action? _graphicsMenuRefresh;
 +#endif
 +
      private global::Avalonia.Controls.MenuItem CreateMainMenuItem(IMainMenuItemViewModel viewModel, bool isTopLevel = false)
      {
          global::Avalonia.Controls.MenuItem menuItem = new()
-@@ -245,6 +509,7 @@ public partial class MainWindow : Window
+@@ -245,6 +516,7 @@ public partial class MainWindow : Window
                  "Script Loader" => MaterialIconKind.ScriptOutline,
                  "Scheduler" => MaterialIconKind.CalendarClock,
                  "Game" => MaterialIconKind.GamepadVariantOutline,
@@ -50010,7 +50143,7 @@ index b7f02fa..b4f0d23 100644
                  "Application" => MaterialIconKind.ApplicationCogOutline,
                  "CoreBots" => MaterialIconKind.RobotOutline,
                  "Application Themes" => MaterialIconKind.PaletteOutline,
-@@ -255,7 +520,7 @@ public partial class MainWindow : Window
+@@ -255,7 +527,7 @@ public partial class MainWindow : Window
                  "Grabber" => MaterialIconKind.HandBackRightOutline,
                  "Current Drops" => MaterialIconKind.GiftOutline,
                  "Junk Items" => MaterialIconKind.DeleteSweepOutline,
@@ -50019,7 +50152,7 @@ index b7f02fa..b4f0d23 100644
                  "Skills" => MaterialIconKind.LightningBoltOutline,
                  "Stats" => MaterialIconKind.ChartLine,
                  "Notification Center" => MaterialIconKind.BellOutline,
-@@ -301,6 +566,8 @@ public partial class MainWindow : Window
+@@ -301,6 +573,8 @@ public partial class MainWindow : Window
      private void RegisterMessages()
      {
          WeakReferenceMessenger.Default.Register<MainWindow, FlashChangedMessage<AxShockwaveFlash>>(this, static (r, m) => r.OnFlashControlChanged(m.Flash));
@@ -50028,7 +50161,7 @@ index b7f02fa..b4f0d23 100644
      }
      #endif
  
-@@ -314,11 +581,29 @@ public partial class MainWindow : Window
+@@ -314,13 +588,32 @@ public partial class MainWindow : Window
          {
              notifyOptions.PropertyChanged += (s, e) =>
              {
@@ -50059,8 +50192,11 @@ index b7f02fa..b4f0d23 100644
 +#endif
                          if (HeadlessOverlay != null) HeadlessOverlay.IsVisible = isHeadless;
                          if (FlashHost != null) FlashHost.IsVisible = !isHeadless && _isFlashLoaded;
++                        OnHeadlessStateChanged(isHeadless);
                      });
-@@ -330,6 +615,56 @@ public partial class MainWindow : Window
+                 }
+             };
+@@ -330,6 +623,51 @@ public partial class MainWindow : Window
      private void MainWindow_Opened(object? sender, EventArgs e)
      {
          _startup.Execute();
@@ -50077,7 +50213,8 @@ index b7f02fa..b4f0d23 100644
 +        {
 +            if (_toolbarFullScreen)
 +            {
-+                ToggleStandaloneToolbarFullscreen();
++                WindowState = _stateBeforeToolbar == WindowState.FullScreen ? _standaloneStateBeforeFullscreen : _stateBeforeToolbar;
++                ApplyFullscreenLayout(false, false);
 +                return;
 +            }
 +            if (_gameOnly)
@@ -50092,12 +50229,6 @@ index b7f02fa..b4f0d23 100644
 +        });
 +        HotKeys.ToggleGameFullScreenRequested = () => Dispatcher.UIThread.Post(() =>
 +        {
-+            if (_toolbarFullScreen)
-+            {
-+                ToggleStandaloneToolbarFullscreen();
-+                if (_gameOnly)
-+                    return;
-+            }
 +            if (!_gameOnly)
 +            {
 +                _gameOnlySetFullScreen = WindowState != WindowState.FullScreen;
@@ -50117,7 +50248,7 @@ index b7f02fa..b4f0d23 100644
          _flash.FlashCall += OnFlashCall;
  
          try
-@@ -354,6 +689,35 @@ public partial class MainWindow : Window
+@@ -354,6 +692,35 @@ public partial class MainWindow : Window
  #endif
          }
  
@@ -50153,7 +50284,7 @@ index b7f02fa..b4f0d23 100644
          _tabTitleSyncTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
          string lastWrittenUsername = "";
          _tabTitleSyncTimer.Tick += (s, ev) =>
-@@ -445,8 +809,45 @@ public partial class MainWindow : Window
+@@ -445,8 +812,44 @@ public partial class MainWindow : Window
          _tabTitleSyncTimer.Start();
      }
  
@@ -50193,13 +50324,12 @@ index b7f02fa..b4f0d23 100644
 +
      private void MainWindow_Closed(object? sender, EventArgs e)
      {
-+        DisposeWebsitePanel();
 +        _optionCommandTimer?.Stop();
 +        Skua.Core.Services.OptionSharing.Remove(Environment.ProcessId);
          App.DisposeTrayIcon();
          _tabTitleSyncTimer?.Stop();
          try
-@@ -492,8 +893,11 @@ public partial class MainWindow : Window
+@@ -492,8 +895,12 @@ public partial class MainWindow : Window
                  // Hiding alone leaves the indeterminate animation running at the monitor's refresh rate.
                  LoadingBar.IsIndeterminate = false;
                  LoadingBar.IsVisible = false;
@@ -50210,10 +50340,11 @@ index b7f02fa..b4f0d23 100644
 +#endif
 +                FlashHost.IsVisible = !_options.IsHeadlessNow();
 +                HeadlessOverlay.IsVisible = _options.IsHeadlessNow();
++                OnHeadlessStateChanged(_options.IsHeadlessNow());
                  try
                  {
                      FlashHost?.SetScaleMode(false);
-@@ -504,6 +908,114 @@ public partial class MainWindow : Window
+@@ -504,6 +911,114 @@ public partial class MainWindow : Window
          }
      }
  
@@ -50328,7 +50459,7 @@ index b7f02fa..b4f0d23 100644
  
  #if IS_WINDOWS
      /// <summary>
-@@ -652,19 +1164,19 @@ public partial class MainWindow : Window
+@@ -652,19 +1167,19 @@ public partial class MainWindow : Window
              return result;
          }
  
@@ -50357,7 +50488,7 @@ index b7f02fa..b4f0d23 100644
                  
                  this.MinWidth = 0;
                  this.MinHeight = 0;
-@@ -682,15 +1194,43 @@ public partial class MainWindow : Window
+@@ -682,15 +1197,43 @@ public partial class MainWindow : Window
          }
          else if (uMsg == WM_SKUA_LOGIN)
          {
@@ -50405,7 +50536,7 @@ index b7f02fa..b4f0d23 100644
          else if (uMsg == 0x0400 + 448) // WM_SKUA_LOGOUT
          {
              Ioc.Default.GetRequiredService<IScriptServers>().Logout();
-@@ -846,6 +1386,15 @@ public partial class MainWindow : Window
+@@ -846,6 +1389,15 @@ public partial class MainWindow : Window
                      }
                      break;
              }
@@ -50421,7 +50552,7 @@ index b7f02fa..b4f0d23 100644
              return IntPtr.Zero;
          }
          else if (uMsg == WM_SKUA_START_SCRIPT)
-@@ -1025,46 +1574,14 @@ public partial class MainWindow : Window
+@@ -1025,46 +1577,14 @@ public partial class MainWindow : Window
          }
          else if (uMsg == 0x0400 + 452) // WM_SKUA_THROTTLE
          {
@@ -53522,7 +53653,7 @@ index 0d686ac..4c36d09 100644
 \ No newline at end of file
 +}
 diff --git a/Skua.Core.Models/SettingsModels.cs b/Skua.Core.Models/SettingsModels.cs
-index 2b82fcd..31ed10c 100644
+index 2b82fcd..637af70 100644
 --- a/Skua.Core.Models/SettingsModels.cs
 +++ b/Skua.Core.Models/SettingsModels.cs
 @@ -17,6 +17,10 @@ public class AccountData
@@ -53546,7 +53677,7 @@ index 2b82fcd..31ed10c 100644
              };
              JsonSerializer.Serialize(writer, plainData, options);
          }
-@@ -226,6 +231,12 @@ public class SharedSettings
+@@ -226,6 +231,30 @@ public class SharedSettings
  
  public class ClientSettings
  {
@@ -53556,10 +53687,28 @@ index 2b82fcd..31ed10c 100644
 +    [JsonPropertyName("VibeSkuffle.RejectNonACDrops")]
 +    public bool RejectNonACDrops { get; set; }
 +
++    [JsonPropertyName("KeepGameProportions")]
++    public bool KeepGameProportions { get; set; } = false;
++
++    [JsonPropertyName("ApplicationVolume")]
++    public int ApplicationVolume { get; set; } = 100;
++
++    [JsonPropertyName("ApplicationMuted")]
++    public bool ApplicationMuted { get; set; } = false;
++
++    [JsonPropertyName("AutoMuteHeadlessTabs")]
++    public bool AutoMuteHeadlessTabs { get; set; } = true;
++
++    [JsonPropertyName("SeededDefaultHotKeys")]
++    public StringCollection SeededDefaultHotKeys { get; set; } = new();
++
++    [JsonPropertyName("GameFps")]
++    public int GameFps { get; set; } = 24;
++
      [JsonPropertyName("ServerLatencyThresholdMs")]
      public int ServerLatencyThresholdMs { get; set; } = 200;
  
-@@ -408,6 +419,33 @@ public class ClientSettings
+@@ -408,6 +437,33 @@ public class ClientSettings
  
  public class ManagerSettings
  {
@@ -53593,7 +53742,7 @@ index 2b82fcd..31ed10c 100644
      [JsonPropertyName("CheckClientUpdates")]
      public bool CheckClientUpdates { get; set; } = true;
  
-@@ -506,4 +544,4 @@ public class SettingsRoot
+@@ -506,4 +562,4 @@ public class SettingsRoot
  
          return root;
      }
@@ -56513,10 +56662,10 @@ index 0000000..48bf62b
 +        name is StreamerAlias or "VibeSkuaUser" or "Hidden";
 +}
 diff --git a/Skua.Core/Scripts/ScriptOption.cs b/Skua.Core/Scripts/ScriptOption.cs
-index a0c6f58..825a6fb 100644
+index a0c6f58..a3fa846 100644
 --- a/Skua.Core/Scripts/ScriptOption.cs
 +++ b/Skua.Core/Scripts/ScriptOption.cs
-@@ -26,11 +26,15 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
+@@ -26,19 +26,26 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
          _settingsService = settingsService;
          _isInitializing = true;
          GetOptions();
@@ -56531,16 +56680,33 @@ index a0c6f58..825a6fb 100644
 +        _rescueSettings.Changed += NotifyRescueSettingsChanged;
      }
  
-     // Every login runs the game's initInterface, which hides ui.mcFPS; it runs before the world joins the first map.
-@@ -39,6 +43,7 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
+-    // Every login runs the game's initInterface, which hides ui.mcFPS; it runs before the world joins the first map.
++    // Every login runs the game's initInterface, which hides ui.mcFPS and resets stage.frameRate; it runs before the world joins the first map.
+     private bool _reapplyShowFPS;
++    private bool _reapplySetFPS;
+ 
      private void LoggedIn(ScriptOption recipient, LoginMessage message)
      {
          recipient._reapplyShowFPS = recipient._showFPS;
++        recipient._reapplySetFPS = recipient._setFPS != 24;
 +        recipient.NotifyAntiLagSessionChanged();
      }
  
      private void MapChanged(ScriptOption recipient, MapChangedMessage message)
-@@ -102,6 +107,20 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
+@@ -49,6 +56,12 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
+             try { recipient.Flash.SetGameObject("ui.mcFPS.visible", true); } catch { }
+         }
+ 
++        if (recipient._reapplySetFPS)
++        {
++            recipient._reapplySetFPS = false;
++            try { recipient.Flash.SetGameObject("stage.frameRate", recipient._setFPS > 2 ? recipient._setFPS : 24); } catch { }
++        }
++
+         if (recipient.StreamerMode)
+         {
+             Task.Run(async () => 
+@@ -102,6 +115,20 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
          set => SetProperty(ref _acceptACDrops, value, true);
      }
  
@@ -56561,7 +56727,7 @@ index a0c6f58..825a6fb 100644
      private bool _acceptAllDrops;
  
      public bool AcceptAllDrops
-@@ -126,6 +145,109 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
+@@ -126,6 +153,109 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
          }
      }
  
@@ -56671,7 +56837,7 @@ index a0c6f58..825a6fb 100644
      [ObservableProperty]
      private bool _restPackets;
  
-@@ -144,8 +266,9 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
+@@ -144,8 +274,9 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
      [CallBinding("killLag", Get = false, HasSetter = true)]
      private bool _lagKiller;
  
@@ -56682,7 +56848,7 @@ index a0c6f58..825a6fb 100644
  
      [ObjectBinding("ui.mcFPS.visible", HasSetter = true)]
      private bool _showFPS = false;
-@@ -199,7 +322,42 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
+@@ -199,7 +330,42 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
      [ObservableProperty]
      private bool _watchdogDiscordAlerts = true;
  
@@ -56726,7 +56892,7 @@ index a0c6f58..825a6fb 100644
      {
          try
          {
-@@ -212,7 +370,7 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
+@@ -212,7 +378,7 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
              }
              else
              {
@@ -56735,7 +56901,7 @@ index a0c6f58..825a6fb 100644
                  _lazyFlash.Value.Call("setGameObject", "stage.quality", "HIGH");
                  _lazyFlash.Value.Call("setGameObject", "world.rootClass.mixer.soundTransform.volume", 1);
              }
-@@ -244,14 +402,14 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
+@@ -244,14 +410,14 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
      {
          if (enabled)
          {
@@ -56752,7 +56918,7 @@ index a0c6f58..825a6fb 100644
              CustomGuild = "Hidden";
  
              _streamerModeCts?.Cancel();
-@@ -269,9 +427,9 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
+@@ -269,9 +435,9 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
                          if (flash == null) return;
  
                          // Override visuals only, NEVER overwrite objData as it breaks shops/inventory
@@ -56764,7 +56930,7 @@ index a0c6f58..825a6fb 100644
                          flash.Call("setGameObject", "world.rootClass.ui.mcPortraitTarget.strName.text", "Hidden");
  
                          // Hide Gold/Coins visually instead of wiping the client's cached integer amounts
-@@ -410,10 +568,10 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
+@@ -410,10 +576,10 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
          StringCollection saveOptions = new();
          foreach (PropertyInfo pi in GetType().GetProperties())
          {
@@ -56777,7 +56943,7 @@ index a0c6f58..825a6fb 100644
              saveOptions.Add($"{key}={value}");
          }
          _settingsService.Set("UserOptions", saveOptions);
-@@ -427,12 +585,19 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
+@@ -427,12 +593,19 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
              return;
          }
  
@@ -56798,7 +56964,7 @@ index a0c6f58..825a6fb 100644
                  if (pi.PropertyType.BaseType == typeof(Enum))
                  {
                      pi.SetValue(this, Enum.Parse(pi.PropertyType, _userOptions[pi.Name], true));
-@@ -441,6 +606,13 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
+@@ -441,6 +614,13 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
                  pi.SetValue(this, Convert.ChangeType(_userOptions[pi.Name], pi.PropertyType));
              }
          }
@@ -56812,7 +56978,7 @@ index a0c6f58..825a6fb 100644
      }
  
      public void ResetToDefault()
-@@ -448,7 +620,7 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
+@@ -448,7 +628,7 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
          ScriptOption defaults = new(_lazyFlash);
          foreach (PropertyInfo pi in GetType().GetProperties())
          {
@@ -56821,7 +56987,7 @@ index a0c6f58..825a6fb 100644
                  continue;
  
              pi.SetValue(this, pi.GetValue(defaults), null);
-@@ -485,4 +657,4 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
+@@ -485,4 +665,4 @@ public partial class ScriptOption : ObservableRecipient, IScriptOption, IOptionD
          }
          return dict;
      }
@@ -59305,6 +59471,203 @@ index 0000000..294101a
 +        catch { }
 +    }
 +}
+diff --git a/Skua.Core/Skills/AdvancedSkillCommand.cs b/Skua.Core/Skills/AdvancedSkillCommand.cs
+index 5d2f8b6..b297b4f 100644
+--- a/Skua.Core/Skills/AdvancedSkillCommand.cs
++++ b/Skua.Core/Skills/AdvancedSkillCommand.cs
+@@ -95,7 +95,8 @@ public class AdvancedSkillCommand
+                                 AuraName = useRule.AuraName,
+                                 AuraTarget = useRule.AuraTarget,
+                                 Greater = useRule.Greater,
+-                                StackCount = useRule.Value
++                                StackCount = useRule.Value,
++                                IsTimeRemaining = useRule.IsTimeRemaining
+                             }
+                         };
+                     shouldUse = AuraUseRule(player, self, target, singleCheck);
+@@ -216,8 +217,8 @@ public class AdvancedSkillCommand
+ 
+         foreach (AuraCheck check in checks)
+         {
+-            float stacks = GetAuraStacks(player, self, target, check.AuraTarget, check.AuraName);
+-            if (!(check.Greater ? stacks >= check.StackCount : stacks <= check.StackCount))
++            float current = GetAuraMetric(player, self, target, check.AuraTarget, check.AuraName, check.IsTimeRemaining);
++            if (!(check.Greater ? current >= check.StackCount : current <= check.StackCount))
+                 return false;
+         }
+         return true;
+@@ -232,8 +233,8 @@ public class AdvancedSkillCommand
+         {
+             foreach (AuraCheck check in checks)
+             {
+-                float stacks = GetAuraStacks(player, self, target, check.AuraTarget, check.AuraName);
+-                if (check.Greater ? stacks >= check.StackCount : stacks <= check.StackCount)
++                float current = GetAuraMetric(player, self, target, check.AuraTarget, check.AuraName, check.IsTimeRemaining);
++                if (check.Greater ? current >= check.StackCount : current <= check.StackCount)
+                     return true;
+             }
+             return false;
+@@ -242,21 +243,25 @@ public class AdvancedSkillCommand
+         {
+             foreach (AuraCheck check in checks)
+             {
+-                float stacks = GetAuraStacks(player, self, target, check.AuraTarget, check.AuraName);
+-                if (!(check.Greater ? stacks >= check.StackCount : stacks <= check.StackCount))
++                float current = GetAuraMetric(player, self, target, check.AuraTarget, check.AuraName, check.IsTimeRemaining);
++                if (!(check.Greater ? current >= check.StackCount : current <= check.StackCount))
+                     return false;
+             }
+             return true;
+         }
+     }
+ 
+-    private float GetAuraStacks(IScriptPlayer player, IScriptSelfAuras self, IScriptTargetAuras target, string auraTarget, string auraName)
++    private float GetAuraMetric(IScriptPlayer player, IScriptSelfAuras self, IScriptTargetAuras target, string auraTarget, string auraName, bool isTimeRemaining)
+     {
+         if (auraTarget.Equals("self", StringComparison.OrdinalIgnoreCase))
+-            return self.GetAuraStacks(auraName);
++            return isTimeRemaining
++                ? (float)(self.GetAuraSnapshot(auraName)?.RemainingTime ?? 0)
++                : self.GetAuraStacks(auraName);
+ 
+         if (auraTarget.Equals("target", StringComparison.OrdinalIgnoreCase) && player.HasTarget)
+-            return target.GetAuraStacks(auraName);
++            return isTimeRemaining
++                ? (float)(target.GetAuraSnapshot(auraName)?.RemainingTime ?? 0)
++                : target.GetAuraStacks(auraName);
+ 
+         return 0;
+     }
+@@ -284,6 +289,7 @@ public struct AuraCheck
+     public float StackCount { get; set; }
+     public bool Greater { get; set; }
+     public string AuraTarget { get; set; }
++    public bool IsTimeRemaining { get; set; }
+ 
+     public AuraCheck()
+     {
+@@ -291,6 +297,7 @@ public struct AuraCheck
+         StackCount = 0;
+         Greater = true;
+         AuraTarget = "self";
++        IsTimeRemaining = false;
+     }
+ }
+ 
+@@ -310,6 +317,7 @@ public struct UseRule
+     public string AuraName { get; set; }
+     public int PartyMemberIndex { get; set; }
+     public bool IsPercentage { get; set; }
++    public bool IsTimeRemaining { get; set; }
+     public List<AuraCheck> MultiAuraChecks { get; set; }
+     public MultiAuraOperator MultiAuraOperator { get; set; }
+     public bool IsMultiAura { get; set; }
+@@ -324,6 +332,7 @@ public struct UseRule
+         AuraName = "";
+         PartyMemberIndex = -1;
+         IsPercentage = true;
++        IsTimeRemaining = false;
+         MultiAuraChecks = new();
+         MultiAuraOperator = MultiAuraOperator.And;
+         IsMultiAura = false;
+@@ -339,6 +348,7 @@ public struct UseRule
+         AuraName = "";
+         PartyMemberIndex = -1;
+         IsPercentage = true;
++        IsTimeRemaining = false;
+         MultiAuraChecks = new();
+         MultiAuraOperator = MultiAuraOperator.And;
+         IsMultiAura = false;
+@@ -354,6 +364,7 @@ public struct UseRule
+         AuraName = "";
+         PartyMemberIndex = -1;
+         IsPercentage = isPercentage;
++        IsTimeRemaining = false;
+         MultiAuraChecks = new();
+         MultiAuraOperator = MultiAuraOperator.And;
+         IsMultiAura = false;
+@@ -384,12 +395,13 @@ public struct UseRule
+         AuraName = auraName;
+         PartyMemberIndex = -1;
+         IsPercentage = isPercentage;
++        IsTimeRemaining = false;
+         MultiAuraChecks = new();
+         MultiAuraOperator = MultiAuraOperator.And;
+         IsMultiAura = false;
+     }
+ 
+-    public UseRule(SkillRule rule, bool shouldSkip, string auraName, string auraTarget, bool greater, float stackCount, bool isPercentage = false)
++    public UseRule(SkillRule rule, bool shouldSkip, string auraName, string auraTarget, bool greater, float stackCount, bool isPercentage = false, bool isTimeRemaining = false)
+     {
+         Rule = rule;
+         Greater = greater;
+@@ -399,6 +411,7 @@ public struct UseRule
+         AuraName = auraName;
+         PartyMemberIndex = -1;
+         IsPercentage = isPercentage;
++        IsTimeRemaining = isTimeRemaining;
+         MultiAuraChecks = new();
+         MultiAuraOperator = MultiAuraOperator.And;
+         IsMultiAura = false;
+@@ -414,6 +427,7 @@ public struct UseRule
+         AuraName = "";
+         PartyMemberIndex = -1;
+         IsPercentage = false;
++        IsTimeRemaining = false;
+         MultiAuraChecks = auraChecks;
+         MultiAuraOperator = op;
+         IsMultiAura = auraChecks.Count > 1;
+diff --git a/Skua.Core/Skills/AdvancedSkillProvider.cs b/Skua.Core/Skills/AdvancedSkillProvider.cs
+index a00cae2..9e6d0d7 100644
+--- a/Skua.Core/Skills/AdvancedSkillProvider.cs
++++ b/Skua.Core/Skills/AdvancedSkillProvider.cs
+@@ -110,6 +110,13 @@ public class AdvancedSkillProvider : ISkillProvider
+                 if (pos > numStart && float.TryParse(useRule[numStart..pos], out float parsed))
+                     auraValue = parsed;
+ 
++                bool isTimeRemaining = false;
++                if (pos < useRule.Length && useRule[pos] is 't' or 'T')
++                {
++                    isTimeRemaining = true;
++                    pos++;
++                }
++
+                 while (pos < useRule.Length && useRule[pos] == ' ')
+                     pos++;
+ 
+@@ -143,7 +150,8 @@ public class AdvancedSkillProvider : ISkillProvider
+                         AuraName = auraName,
+                         StackCount = auraValue,
+                         Greater = isGreater,
+-                        AuraTarget = auraTarget
++                        AuraTarget = auraTarget,
++                        IsTimeRemaining = isTimeRemaining
+                     });
+                 }
+                 continue;
+@@ -280,6 +288,13 @@ public class AdvancedSkillProvider : ISkillProvider
+                 if (pos > numStart && float.TryParse(useRule[numStart..pos], out float parsed))
+                     auraValue = parsed;
+ 
++                bool isTimeRemaining = false;
++                if (pos < useRule.Length && useRule[pos] is 't' or 'T')
++                {
++                    isTimeRemaining = true;
++                    pos++;
++                }
++
+                 while (pos < useRule.Length && useRule[pos] == ' ')
+                     pos++;
+ 
+@@ -295,7 +310,7 @@ public class AdvancedSkillProvider : ISkillProvider
+ 
+                 if (!string.IsNullOrEmpty(auraName))
+                 {
+-                    rules.Add(new UseRule(SkillRule.Aura, shouldSkip, auraName, auraTarget, isGreater, auraValue));
++                    rules.Add(new UseRule(SkillRule.Aura, shouldSkip, auraName, auraTarget, isGreater, auraValue, false, isTimeRemaining));
+                 }
+                 continue;
+             }
 diff --git a/Skua.Manager.Avalonia/App.axaml b/Skua.Manager.Avalonia/App.axaml
 index 0fd9b2f..ff4a72b 100644
 --- a/Skua.Manager.Avalonia/App.axaml
@@ -60701,10 +61064,10 @@ index 4ee6d98..d204746 100644
  
      // Script Commands
 diff --git a/Skua.Manager.Avalonia/ViewModels/AppUpdaterViewModel.cs b/Skua.Manager.Avalonia/ViewModels/AppUpdaterViewModel.cs
-index dd527b1..25ceed1 100644
+index dd527b1..8f2f80b 100644
 --- a/Skua.Manager.Avalonia/ViewModels/AppUpdaterViewModel.cs
 +++ b/Skua.Manager.Avalonia/ViewModels/AppUpdaterViewModel.cs
-@@ -1,141 +1,77 @@
+@@ -1,141 +1,90 @@
  using CommunityToolkit.Mvvm.ComponentModel;
  using CommunityToolkit.Mvvm.Input;
 -using System.Threading.Tasks;
@@ -60739,21 +61102,23 @@ index dd527b1..25ceed1 100644
 +        _includePreviews = settings.Get("ClientIncludePreviews", false);
 +        StrongReferenceMessenger.Default.Register<AppUpdaterViewModel, CheckClientUpdateMessage>(this,
 +            (recipient, message) => global::Avalonia.Threading.Dispatcher.UIThread.Post(async () => await recipient.CheckForUpdateAsync()));
-+    }
+     }
 +    [ObservableProperty] private string _updateStatus = "Check GitHub for VibeSkuffle client updates. Scripts and settings are preserved.";
 +    [ObservableProperty] private bool _isChecking;
 +    [ObservableProperty] private bool _updateAvailable;
 +    [ObservableProperty] private int _progressValue;
 +    [ObservableProperty] private string _releaseNotes = "";
++    [ObservableProperty] private string? _availableVersionName;
 +
 +    [ObservableProperty] private bool _includePreviews;
 +    partial void OnIncludePreviewsChanged(bool value)
 +    {
 +        _settings.Set("ClientIncludePreviews", value);
-+        _updater.ClearAvailable(); UpdateAvailable = false; ReleaseNotes = "";
++        _updater.ClearAvailable(); UpdateAvailable = false; AvailableVersionName = null; ReleaseNotes = "";
 +        UpdateStatus = "Channel changed. Check for updates again.";
-     }
--
++    }
++    public async Task CheckForUpdateAsync() => await CheckForUpdateCoreAsync(silentOnError: false);
+ 
 -    [ObservableProperty]
 -    private string _updateStatus = "Ready to check for updates.";
 -
@@ -60768,8 +61133,10 @@ index dd527b1..25ceed1 100644
 -
 -    private UpdateInfo? _updateInfo;
 -    private UpdateManager? _updateManager;
--
-     public async Task CheckForUpdateAsync()
++    public async Task CheckForUpdateBackgroundAsync() => await CheckForUpdateCoreAsync(silentOnError: true);
+ 
+-    public async Task CheckForUpdateAsync()
++    private async Task CheckForUpdateCoreAsync(bool silentOnError)
      {
 -        _updateInfo = null;
 -        _dispatcherService.Invoke(() =>
@@ -60781,6 +61148,7 @@ index dd527b1..25ceed1 100644
 +        if (IsChecking) return;
 +        IsChecking = true;
 +        UpdateAvailable = false;
++        AvailableVersionName = null;
 +        ReleaseNotes = "";
 +        ProgressValue = 0;
          try
@@ -60811,9 +61179,17 @@ index dd527b1..25ceed1 100644
 -                    UpdateAvailable = true;
 -                }
 -            });
--        }
--        catch (Exception ex)
--        {
++            UpdateStatus = "Checking VibeSkuffle GitHub releases...";
++            bool channel = IncludePreviews;
++            await _updater.Check(channel);
++            if (channel != IncludePreviews) { _updater.ClearAvailable(); return; }
++            UpdateAvailable = _updater.Available != null;
++            AvailableVersionName = _updater.Available?.Name;
++            ReleaseNotes = _updater.Available?.Notes ?? "";
++            UpdateStatus = UpdateAvailable ? $"{_updater.Available!.Name} is available. Installed: {PortableClientUpdater.InstalledVersion}." : $"No newer {(IncludePreviews ? "eligible" : "stable")} release. Installed: {PortableClientUpdater.InstalledVersion}. Switching channels never downgrades.";
+         }
+         catch (Exception ex)
+         {
 -            _dispatcherService.Invoke(() =>
 -            {
 -                UpdateStatus = $"Error checking updates: {ex.Message}";
@@ -60823,15 +61199,11 @@ index dd527b1..25ceed1 100644
 -        finally
 -        {
 -            _dispatcherService.Invoke(() => IsChecking = false);
-+            UpdateStatus = "Checking VibeSkuffle GitHub releases...";
-+            bool channel = IncludePreviews;
-+            await _updater.Check(channel);
-+            if (channel != IncludePreviews) { _updater.ClearAvailable(); return; }
-+            UpdateAvailable = _updater.Available != null;
-+            ReleaseNotes = _updater.Available?.Notes ?? "";
-+            UpdateStatus = UpdateAvailable ? $"{_updater.Available!.Name} is available. Installed: {PortableClientUpdater.InstalledVersion}." : $"No newer {(IncludePreviews ? "eligible" : "stable")} release. Installed: {PortableClientUpdater.InstalledVersion}. Switching channels never downgrades.";
++            UpdateAvailable = false;
++            AvailableVersionName = null;
++            if (!silentOnError)
++                UpdateStatus = $"Couldn't check GitHub: {ex.Message}";
          }
-+        catch (Exception ex) { UpdateAvailable = false; UpdateStatus = $"Couldn't check GitHub: {ex.Message}"; }
 +        finally { IsChecking = false; }
      }
 -
@@ -61082,10 +61454,10 @@ index 360bd65..2c834a3 100644
                  }
                  catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 diff --git a/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml b/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml
-index ce05def..cc59ba7 100644
+index ce05def..31d77bc 100644
 --- a/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml
 +++ b/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml
-@@ -9,35 +9,32 @@
+@@ -9,39 +9,35 @@
               mc:Ignorable="d"
               d:DesignHeight="400"
               d:DesignWidth="600">
@@ -61129,11 +61501,15 @@ index ce05def..cc59ba7 100644
 +            <CheckBox Content="Include preview releases" IsChecked="{Binding IncludePreviews}" IsEnabled="{Binding !IsChecking}" HorizontalAlignment="Center" Margin="0,0,0,12" />
  
 -            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,12">
++            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12" Margin="0,0,0,12">
                  <Button Command="{Binding CheckForUpdateCommand}"
                          Content="Check for Updates"
                          IsEnabled="{Binding !IsChecking}"
-@@ -52,6 +49,19 @@
+-                        Margin="0,0,16,0"
+                         Width="160"
+                         Classes="skua-button" />
+ 
+@@ -52,6 +48,24 @@
                          Width="160"
                          Classes="skua-button skua-primary" />
              </StackPanel>
@@ -61149,16 +61525,21 @@ index ce05def..cc59ba7 100644
 +                <TextBlock Text="{Binding ReleaseNotes}" TextWrapping="Wrap" MaxWidth="650" />
 +            </ScrollViewer>
 +
-+            <Button Content="Preview Support Report" Click="SupportReport_Click" HorizontalAlignment="Center" Margin="0,0,0,4" Classes="skua-button" />
++            <Button Content="Preview Support Report"
++                    Click="SupportReport_Click"
++                    HorizontalAlignment="Center"
++                    Margin="0,0,0,4"
++                    Width="180"
++                    Classes="skua-button" />
          </StackPanel>
 -    </Grid>
 +    </ScrollViewer>
  </UserControl>
 diff --git a/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml.cs b/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml.cs
-index a8ce715..efb5289 100644
+index a8ce715..c07a71a 100644
 --- a/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml.cs
 +++ b/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml.cs
-@@ -4,6 +4,11 @@ namespace Skua.Manager.Avalonia.Views;
+@@ -4,9 +4,14 @@ namespace Skua.Manager.Avalonia.Views;
  
  public partial class AppUpdaterView : UserControl
  {
@@ -61167,36 +61548,111 @@ index a8ce715..efb5289 100644
 +        var window = new SupportReportWindow();
 +        if (TopLevel.GetTopLevel(this) is Window owner) window.Show(owner); else window.Show();
 +    }
++
      public AppUpdaterView()
      {
          global::Avalonia.Markup.Xaml.AvaloniaXamlLoader.Load(this);
+     }
+ }
+-
 diff --git a/Skua.Manager.Avalonia/Views/MainWindow.axaml b/Skua.Manager.Avalonia/Views/MainWindow.axaml
-index bb56a67..c0e7d7c 100644
+index bb56a67..f718ff8 100644
 --- a/Skua.Manager.Avalonia/Views/MainWindow.axaml
 +++ b/Skua.Manager.Avalonia/Views/MainWindow.axaml
-@@ -3,6 +3,7 @@
+@@ -3,6 +3,8 @@
          xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
          xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
          xmlns:sharedShell="clr-namespace:Skua.Shared.Avalonia.Controls.Shell;assembly=Skua.Shared.Avalonia"
++        xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
 +        xmlns:toasts="clr-namespace:Skua.Manager.Avalonia.Controls"
          x:Class="Skua.Manager.Avalonia.Views.MainWindow"
          Classes="skua"
          d:DesignWidth="850"
-@@ -61,6 +62,9 @@
+@@ -19,6 +21,7 @@
+     <!-- This root class enables shared shell selectors from Theme.axaml (Window.skua ...). -->
+     <Grid>
+         <Grid.RowDefinitions>
++            <RowDefinition Height="Auto" />
+             <RowDefinition Height="Auto" />
+             <RowDefinition Height="Auto" />
+             <RowDefinition Height="*" />
+@@ -55,12 +58,60 @@
+             </ListBox>
+         </DockPanel>
+ 
++        <!-- Manager-only Update Notification Banner -->
++        <Border x:Name="UpdateBannerBorder"
++                Grid.Row="2"
++                IsVisible="False"
++                Margin="8,0,8,4"
++                Padding="10,6"
++                CornerRadius="6"
++                Background="{DynamicResource SkuaSurfaceBrush}"
++                BorderBrush="{DynamicResource SkuaAccentBrush}"
++                BorderThickness="1">
++            <DockPanel LastChildFill="True">
++                <StackPanel DockPanel.Dock="Right"
++                            Orientation="Horizontal"
++                            Spacing="6"
++                            VerticalAlignment="Center">
++                    <Button Content="View Update"
++                            Classes="skua-button"
++                            Height="24"
++                            Padding="10,0"
++                            FontSize="12"
++                            Click="OpenUpdaterTab_Click" />
++                    <Button Width="24"
++                            Height="24"
++                            Padding="0"
++                            Classes="top-nav-item"
++                            ToolTip.Tip="Dismiss"
++                            Click="DismissUpdateBanner_Click">
++                        <materialIcons:MaterialIcon Kind="Close" Width="14" Height="14" />
++                    </Button>
++                </StackPanel>
++                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
++                    <materialIcons:MaterialIcon Kind="DownloadCircleOutline"
++                                                Width="16" Height="16"
++                                                Foreground="{DynamicResource SkuaAccentBrush}"
++                                                VerticalAlignment="Center" />
++                    <TextBlock x:Name="UpdateBannerText"
++                               Text="New VibeSkuffle update available."
++                               FontSize="12"
++                               FontWeight="SemiBold"
++                               Foreground="{DynamicResource SkuaTextBrush}"
++                               VerticalAlignment="Center" />
++                </StackPanel>
++            </DockPanel>
++        </Border>
++
+         <!-- Content Area -->
+-        <ContentControl Grid.Row="2"
++        <ContentControl Grid.Row="3"
+                         Margin="4,2,4,4"
                          Content="{Binding SelectedTab.Content}"
                          HorizontalAlignment="Stretch"
                          VerticalAlignment="Stretch" />
 +
 +        <!-- Messages that need no answer slide in over the content, bottom right. -->
-+        <toasts:ToastHost Grid.Row="0" Grid.RowSpan="3" />
++        <toasts:ToastHost Grid.Row="0" Grid.RowSpan="4" />
      </Grid>
  
  </Window>
 diff --git a/Skua.Manager.Avalonia/Views/MainWindow.axaml.cs b/Skua.Manager.Avalonia/Views/MainWindow.axaml.cs
-index 9e6e6d4..28cca4e 100644
+index 9e6e6d4..8ad69ae 100644
 --- a/Skua.Manager.Avalonia/Views/MainWindow.axaml.cs
 +++ b/Skua.Manager.Avalonia/Views/MainWindow.axaml.cs
-@@ -18,7 +18,10 @@ public partial class MainWindow : Window
+@@ -9,7 +9,9 @@ using Skua.Manager.Avalonia.ViewModels;
+ using Skua.Shared.Avalonia.ViewModels;
+ using System.ComponentModel;
+ using System;
++using System.Linq;
+ using System.Runtime.InteropServices;
++using System.Threading.Tasks;
+ 
+ namespace Skua.Manager.Avalonia.Views;
+ 
+@@ -18,7 +20,12 @@ public partial class MainWindow : Window
      private readonly ManagerMainViewModel _viewModel;
      private readonly AvaloniaThemeService? _themeService;
      private readonly ApplicationThemesViewModel _themesViewModel;
@@ -61204,10 +61660,12 @@ index 9e6e6d4..28cca4e 100644
      private bool _allowClose;
 +    private double _normalWidth;
 +    private double _normalHeight;
++    private string? _notifiedUpdateVersion;
++    private DispatcherTimer? _updateCheckTimer;
  
      [DllImport("user32.dll")]
      private static extern bool SetForegroundWindow(IntPtr hWnd);
-@@ -29,6 +32,24 @@ public partial class MainWindow : Window
+@@ -29,6 +36,24 @@ public partial class MainWindow : Window
      public MainWindow()
      {
          InitializeComponent();
@@ -61232,7 +61690,22 @@ index 9e6e6d4..28cca4e 100644
          _viewModel = Ioc.Default.GetRequiredService<ManagerMainViewModel>();
          DataContext = _viewModel;
          _themesViewModel = Ioc.Default.GetRequiredService<ApplicationThemesViewModel>();
-@@ -67,6 +88,18 @@ public partial class MainWindow : Window
+@@ -52,6 +77,14 @@ public partial class MainWindow : Window
+                 Skua.Shared.Avalonia.Services.ThemeResourceApplicator.ApplyTitleBarTheme(this);
+             }
+             catch { }
++
++            _ = CheckForUpdateNotificationAsync();
++            if (_updateCheckTimer is null)
++            {
++                _updateCheckTimer = new DispatcherTimer { Interval = TimeSpan.FromHours(4) };
++                _updateCheckTimer.Tick += (_, _) => _ = CheckForUpdateNotificationAsync();
++                _updateCheckTimer.Start();
++            }
+         };
+ 
+         Activated += (s, e) =>
+@@ -67,6 +100,18 @@ public partial class MainWindow : Window
  
      protected override void OnClosing(WindowClosingEventArgs e)
      {
@@ -61251,7 +61724,7 @@ index 9e6e6d4..28cca4e 100644
          if (!_allowClose)
          {
              e.Cancel = true;
-@@ -83,6 +116,12 @@ public partial class MainWindow : Window
+@@ -83,6 +128,12 @@ public partial class MainWindow : Window
          base.OnClosing(e);
      }
  
@@ -61264,6 +61737,62 @@ index 9e6e6d4..28cca4e 100644
      private void OnThemesViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
      {
          if (e.PropertyName == nameof(ApplicationThemesViewModel.ManagerTitleBarArtworkPath))
+@@ -124,4 +175,55 @@ public partial class MainWindow : Window
+     {
+         recipient._allowClose = true;
+     }
++
++    private async Task CheckForUpdateNotificationAsync()
++    {
++        try
++        {
++            var updaterVm = Ioc.Default.GetService<AppUpdaterViewModel>();
++            if (updaterVm is null)
++                return;
++
++            await updaterVm.CheckForUpdateBackgroundAsync();
++            if (!updaterVm.UpdateAvailable)
++                return;
++
++            string versionName = string.IsNullOrWhiteSpace(updaterVm.AvailableVersionName)
++                ? "New version"
++                : updaterVm.AvailableVersionName;
++
++            if (string.Equals(_notifiedUpdateVersion, versionName, StringComparison.Ordinal))
++                return;
++
++            _notifiedUpdateVersion = versionName;
++            await Dispatcher.UIThread.InvokeAsync(() =>
++            {
++                if (UpdateBannerText is not null)
++                    UpdateBannerText.Text = $"New VibeSkuffle update available: {versionName}";
++                if (UpdateBannerBorder is not null)
++                    UpdateBannerBorder.IsVisible = true;
++                Controls.ToastHost.Current?.Push($"Update available: {versionName}");
++            });
++        }
++        catch
++        {
++            // Silent failure on background update checks.
++        }
++    }
++
++    private void OpenUpdaterTab_Click(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
++    {
++        var updaterTab = _viewModel.Tabs.FirstOrDefault(t => string.Equals(t.Header, "Updater", StringComparison.OrdinalIgnoreCase));
++        if (updaterTab is not null)
++            _viewModel.SelectedTab = updaterTab;
++
++        if (UpdateBannerBorder is not null)
++            UpdateBannerBorder.IsVisible = false;
++    }
++
++    private void DismissUpdateBanner_Click(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
++    {
++        if (UpdateBannerBorder is not null)
++            UpdateBannerBorder.IsVisible = false;
++    }
+ }
 diff --git a/Skua.Manager.Avalonia/Views/ScriptUpdaterView.axaml b/Skua.Manager.Avalonia/Views/ScriptUpdaterView.axaml
 index aaa4048..e091c76 100644
 --- a/Skua.Manager.Avalonia/Views/ScriptUpdaterView.axaml
@@ -93260,6 +93789,59 @@ index afc588a..f1cf374 100644
  
      private static readonly Uri BuiltInIconUri = new("avares://Skua.Shared.Avalonia/Assets/SkuaShellImage.png");
      private static IImage? _defaultIconSource;
+diff --git a/Skua.Shared.Avalonia/Theming/Styles/ToggleButtons.axaml b/Skua.Shared.Avalonia/Theming/Styles/ToggleButtons.axaml
+index a78f213..c8a816e 100644
+--- a/Skua.Shared.Avalonia/Theming/Styles/ToggleButtons.axaml
++++ b/Skua.Shared.Avalonia/Theming/Styles/ToggleButtons.axaml
+@@ -111,7 +111,7 @@
+ 
+     <!-- Two-way choices drawn as a segmented control that shows both options: ≤ | ≥ and # | %.
+          Still one ToggleButton (IsChecked = the second option), so bindings don't change. -->
+-    <Style Selector="ToggleButton.compare, ToggleButton.value-type">
++    <Style Selector="ToggleButton.compare, ToggleButton.value-type, ToggleButton.aura-mode">
+         <Setter Property="Height" Value="32" />
+         <Setter Property="MinWidth" Value="0" />
+         <Setter Property="Padding" Value="2" />
+@@ -164,15 +164,36 @@
+             </ControlTemplate>
+         </Setter>
+     </Style>
+-    <Style Selector="ToggleButton.compare:unchecked /template/ Border#PART_First, ToggleButton.compare:checked /template/ Border#PART_Second, ToggleButton.value-type:unchecked /template/ Border#PART_First, ToggleButton.value-type:checked /template/ Border#PART_Second">
++    <Style Selector="ToggleButton.aura-mode">
++        <Setter Property="FontSize" Value="13" />
++        <Setter Property="Template">
++            <ControlTemplate>
++                <Border Background="{TemplateBinding Background}"
++                        BorderBrush="{TemplateBinding BorderBrush}"
++                        BorderThickness="{TemplateBinding BorderThickness}"
++                        CornerRadius="{TemplateBinding CornerRadius}"
++                        Padding="{TemplateBinding Padding}">
++                    <Grid ColumnDefinitions="24,24" ColumnSpacing="2">
++                        <Border x:Name="PART_First" CornerRadius="4" BorderThickness="1" BorderBrush="Transparent">
++                            <TextBlock Text="#" HorizontalAlignment="Center" VerticalAlignment="Center" />
++                        </Border>
++                        <Border x:Name="PART_Second" Grid.Column="1" CornerRadius="4" BorderThickness="1" BorderBrush="Transparent">
++                            <TextBlock Text="s" HorizontalAlignment="Center" VerticalAlignment="Center" />
++                        </Border>
++                    </Grid>
++                </Border>
++            </ControlTemplate>
++        </Setter>
++    </Style>
++    <Style Selector="ToggleButton.compare:unchecked /template/ Border#PART_First, ToggleButton.compare:checked /template/ Border#PART_Second, ToggleButton.value-type:unchecked /template/ Border#PART_First, ToggleButton.value-type:checked /template/ Border#PART_Second, ToggleButton.aura-mode:unchecked /template/ Border#PART_First, ToggleButton.aura-mode:checked /template/ Border#PART_Second">
+         <Setter Property="Background" Value="{DynamicResource SkuaAccentTintStrongBrush}" />
+         <Setter Property="BorderBrush" Value="{DynamicResource SkuaAccentBrush}" />
+         <Setter Property="TextElement.Foreground" Value="{DynamicResource SkuaTextBrush}" />
+     </Style>
+-    <Style Selector="ToggleButton.compare:pointerover, ToggleButton.value-type:pointerover">
++    <Style Selector="ToggleButton.compare:pointerover, ToggleButton.value-type:pointerover, ToggleButton.aura-mode:pointerover">
+         <Setter Property="BorderBrush" Value="{DynamicResource SkuaBorderStrongBrush}" />
+     </Style>
+-    <Style Selector="ToggleButton.compare:disabled, ToggleButton.value-type:disabled">
++    <Style Selector="ToggleButton.compare:disabled, ToggleButton.value-type:disabled, ToggleButton.aura-mode:disabled">
+         <Setter Property="Opacity" Value="0.45" />
+     </Style>
+ 
 diff --git a/Skua.Shared.Avalonia/ViewModels/AboutViewModel.cs b/Skua.Shared.Avalonia/ViewModels/AboutViewModel.cs
 index b2431a4..63fe17d 100644
 --- a/Skua.Shared.Avalonia/ViewModels/AboutViewModel.cs
