@@ -46461,10 +46461,18 @@ index 0000000..5d4cfe7
 +}
 +#endif
 diff --git a/Skua.App.Avalonia/Services/DialogService.cs b/Skua.App.Avalonia/Services/DialogService.cs
-index ce9651f..9fa0b23 100644
+index ce9651f..1492752 100644
 --- a/Skua.App.Avalonia/Services/DialogService.cs
 +++ b/Skua.App.Avalonia/Services/DialogService.cs
-@@ -115,7 +115,7 @@ public class DialogService : IDialogService
+@@ -1,6 +1,7 @@
+ using Avalonia;
+ using Avalonia.Controls;
+ using Avalonia.Controls.ApplicationLifetimes;
++using Avalonia.Controls.Primitives;
+ using Avalonia.Controls.Templates;
+ using Avalonia.Input;
+ using Avalonia.Interactivity;
+@@ -115,7 +116,7 @@ public class DialogService : IDialogService
          {
              OptionContainerViewModel options => ShowOptionContainerDialog(options, string.IsNullOrWhiteSpace(title) || title == nameof(OptionContainerViewModel) ? options.Title : title),
              IOptionContainerViewModel optionsVm => ShowOptionContainerDialog(optionsVm as OptionContainerViewModel ?? new OptionContainerViewModel(optionsVm.Container), title),
@@ -46473,7 +46481,7 @@ index ce9651f..9fa0b23 100644
              AssignHotKeyDialogViewModel hotKey => ShowAssignHotKeyDialog(hotKey, title),
              SkillRuleEditorDialogViewModel skillRules => ShowSkillRuleEditorDialog(skillRules, title),
              FastTravelEditorDialogViewModel fastTravel => ShowFastTravelEditorDialog(fastTravel, title),
-@@ -179,6 +179,12 @@ public class DialogService : IDialogService
+@@ -179,6 +180,12 @@ public class DialogService : IDialogService
          };
  
          dialog.Content = WrapWithShell(title, content);
@@ -46486,6 +46494,163 @@ index ce9651f..9fa0b23 100644
          Show(dialog, input);
          return result;
      }
+@@ -484,16 +491,110 @@ public class DialogService : IDialogService
+     private static bool? ShowSkillRuleEditorDialog(SkillRuleEditorDialogViewModel vm, string title)
+     {
+         Window dialog = CreateBaseDialog(string.IsNullOrWhiteSpace(title) ? "Edit Rules" : title);
+-        dialog.SizeToContent = SizeToContent.Manual;
+-        dialog.Width = 640;
+-        dialog.Height = 600;
++        dialog.SizeToContent = SizeToContent.Height;
++        dialog.Width = 520;
+ 
+         SkillRulesViewModel scratch = new(vm.UseRules);
+ 
+-        PropertyGridControl propertyGrid = new()
++        static ToggleButton MakeCompareToggle(string prop)
++        {
++            var tb = new ToggleButton { Classes = { "compare" }, VerticalAlignment = VerticalAlignment.Bottom };
++            ToolTip.SetTip(tb, "Comparison: ≥ (greater or equal) / ≤ (less or equal)");
++            tb.Bind(ToggleButton.IsCheckedProperty, new global::Avalonia.Data.Binding(prop));
++            return tb;
++        }
++
++        static ToggleButton MakeValueTypeToggle(string prop)
+         {
+-            SelectedObject = scratch,
+-            MinHeight = 350
++            var tb = new ToggleButton { Classes = { "value-type" }, VerticalAlignment = VerticalAlignment.Bottom };
++            ToolTip.SetTip(tb, "Value Type: % (percentage) / # (flat value)");
++            tb.Bind(ToggleButton.IsCheckedProperty, new global::Avalonia.Data.Binding(prop));
++            return tb;
++        }
++
++        static NumericUpDown MakeNumeric(string tag, string prop, decimal max = 100)
++        {
++            var nud = new NumericUpDown
++            {
++                Classes = { "bottom-line" },
++                Tag = tag,
++                Minimum = 0,
++                Maximum = max,
++                Increment = max > 100 ? 10 : 1
++            };
++            nud.Bind(NumericUpDown.ValueProperty, new global::Avalonia.Data.Binding(prop) { TargetNullValue = 0m });
++            return nud;
++        }
++
++        static Grid MakeStatRow(string tag, string greaterProp, string valueProp, string pctProp)
++        {
++            var row = new Grid { ColumnSpacing = 6 };
++            row.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
++            row.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
++            row.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
++            var cmp = MakeCompareToggle(greaterProp);
++            var num = MakeNumeric(tag, valueProp, 100000);
++            var pct = MakeValueTypeToggle(pctProp);
++            Grid.SetColumn(cmp, 0);
++            Grid.SetColumn(num, 1);
++            Grid.SetColumn(pct, 2);
++            row.Children.Add(cmp);
++            row.Children.Add(num);
++            row.Children.Add(pct);
++            return row;
++        }
++
++        var useRuleCheck = new CheckBox { Content = "Use Rule" };
++        useRuleCheck.Bind(CheckBox.IsCheckedProperty, new global::Avalonia.Data.Binding(nameof(SkillRulesViewModel.UseRuleBool)));
++
++        var skipCheck = new CheckBox { Content = "Skip if not available" };
++        skipCheck.Bind(CheckBox.IsCheckedProperty, new global::Avalonia.Data.Binding(nameof(SkillRulesViewModel.SkipUseBool)));
++
++        var flagsRow = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { useRuleCheck, skipCheck } };
++        var waitBox = MakeNumeric("Wait (ms)", nameof(SkillRulesViewModel.WaitUseValue), 5000);
++
++        var auraRow = new Grid { ColumnSpacing = 6 };
++        auraRow.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
++        auraRow.ColumnDefinitions.Add(new ColumnDefinition(2, GridUnitType.Star));
++        auraRow.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
++        auraRow.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
++        auraRow.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
++
++        var auraCmp = MakeCompareToggle(nameof(SkillRulesViewModel.AuraGreaterThanBool));
++        var auraNameBox = new TextBox { Classes = { "bottom-line" }, PlaceholderText = "Aura name" };
++        auraNameBox.Bind(TextBox.TextProperty, new global::Avalonia.Data.Binding(nameof(SkillRulesViewModel.AuraName)));
++        var auraValBox = new TextBox { Classes = { "bottom-line" }, PlaceholderText = "Stacks / Secs" };
++        auraValBox.Bind(TextBox.TextProperty, new global::Avalonia.Data.Binding(nameof(SkillRulesViewModel.AuraUseValue)));
++        var auraMode = new ToggleButton { Classes = { "aura-mode" }, VerticalAlignment = VerticalAlignment.Bottom };
++        ToolTip.SetTip(auraMode, "Aura Value Mode: # (stacks) / s (seconds remaining)");
++        auraMode.Bind(ToggleButton.IsCheckedProperty, new global::Avalonia.Data.Binding(nameof(SkillRulesViewModel.AuraIsTimeRemaining)));
++        var auraTargetBox = new ComboBox { MinWidth = 90, VerticalAlignment = VerticalAlignment.Bottom, ItemsSource = new[] { "Self", "Target" } };
++        auraTargetBox.Bind(ComboBox.SelectedIndexProperty, new global::Avalonia.Data.Binding(nameof(SkillRulesViewModel.AuraTargetIndex)));
++
++        Grid.SetColumn(auraCmp, 0);
++        Grid.SetColumn(auraNameBox, 1);
++        Grid.SetColumn(auraValBox, 2);
++        Grid.SetColumn(auraMode, 3);
++        Grid.SetColumn(auraTargetBox, 4);
++        auraRow.Children.Add(auraCmp);
++        auraRow.Children.Add(auraNameBox);
++        auraRow.Children.Add(auraValBox);
++        auraRow.Children.Add(auraMode);
++        auraRow.Children.Add(auraTargetBox);
++
++        StackPanel editorPanel = new()
++        {
++            DataContext = scratch,
++            Spacing = 10,
++            Children =
++            {
++                flagsRow,
++                waitBox,
++                MakeStatRow("Health", nameof(SkillRulesViewModel.HealthGreaterThanBool), nameof(SkillRulesViewModel.HealthUseValue), nameof(SkillRulesViewModel.HealthIsPercentage)),
++                MakeStatRow("Mana", nameof(SkillRulesViewModel.ManaGreaterThanBool), nameof(SkillRulesViewModel.ManaUseValue), nameof(SkillRulesViewModel.ManaIsPercentage)),
++                MakeStatRow("Party HP", nameof(SkillRulesViewModel.PartyMemberHealthGreaterThanBool), nameof(SkillRulesViewModel.PartyMemberHealthUseValue), nameof(SkillRulesViewModel.PartyMemberHealthIsPercentage)),
++                auraRow
++            }
+         };
+ 
+         TextBlock help = new()
+@@ -512,6 +613,7 @@ public class DialogService : IDialogService
+         bool? result = null;
+         confirm.Click += (_, _) =>
+         {
++            confirm.Focus();
+             CopySkillRules(scratch, vm.UseRules);
+             result = true;
+             dialog.Close();
+@@ -525,12 +627,12 @@ public class DialogService : IDialogService
+ 
+         Grid content = new();
+         content.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+-        content.RowDefinitions.Add(new RowDefinition(GridLength.Star));
++        content.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+         content.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+         content.Margin = new Thickness(16);
+ 
+         Grid.SetRow(help, 0);
+-        Grid.SetRow(propertyGrid, 1);
++        Grid.SetRow(editorPanel, 1);
+ 
+         StackPanel buttonPanel = new()
+         {
+@@ -543,7 +645,7 @@ public class DialogService : IDialogService
+         Grid.SetRow(buttonPanel, 2);
+ 
+         content.Children.Add(help);
+-        content.Children.Add(propertyGrid);
++        content.Children.Add(editorPanel);
+         content.Children.Add(buttonPanel);
+ 
+         dialog.Content = WrapWithShell(string.IsNullOrWhiteSpace(title) ? "Edit Rules" : title, content);
+@@ -995,6 +1097,7 @@ public class DialogService : IDialogService
+         target.AuraUseValue = source.AuraUseValue;
+         target.AuraTargetIndex = source.AuraTargetIndex;
+         target.AuraName = source.AuraName;
++        target.AuraIsTimeRemaining = source.AuraIsTimeRemaining;
+         target.PartyMemberHealthGreaterThanBool = source.PartyMemberHealthGreaterThanBool;
+         target.PartyMemberHealthUseValue = source.PartyMemberHealthUseValue;
+         target.PartyMemberHealthIsPercentage = source.PartyMemberHealthIsPercentage;
 diff --git a/Skua.App.Avalonia/Services/HostCrashRecovery.cs b/Skua.App.Avalonia/Services/HostCrashRecovery.cs
 new file mode 100644
 index 0000000..ca8432c
@@ -49828,7 +49993,7 @@ index 874618c..e615cc7 100644
  
    </Grid>
 diff --git a/Skua.App.Avalonia/Views/MainWindow.axaml.cs b/Skua.App.Avalonia/Views/MainWindow.axaml.cs
-index b7f02fa..1ae3b90 100644
+index b7f02fa..ca9e858 100644
 --- a/Skua.App.Avalonia/Views/MainWindow.axaml.cs
 +++ b/Skua.App.Avalonia/Views/MainWindow.axaml.cs
 @@ -118,9 +118,173 @@ public partial class MainWindow : Window
@@ -50196,9 +50361,11 @@ index b7f02fa..1ae3b90 100644
                      });
                  }
              };
-@@ -330,6 +623,51 @@ public partial class MainWindow : Window
+@@ -329,7 +622,53 @@ public partial class MainWindow : Window
+ 
      private void MainWindow_Opened(object? sender, EventArgs e)
      {
++        RegisterWebsitePanel();
          _startup.Execute();
 +        HotKeys.OpenCommandPaletteRequested = () => Dispatcher.UIThread.Post(() =>
 +        {
@@ -50248,7 +50415,7 @@ index b7f02fa..1ae3b90 100644
          _flash.FlashCall += OnFlashCall;
  
          try
-@@ -354,6 +692,35 @@ public partial class MainWindow : Window
+@@ -354,6 +693,35 @@ public partial class MainWindow : Window
  #endif
          }
  
@@ -50284,7 +50451,7 @@ index b7f02fa..1ae3b90 100644
          _tabTitleSyncTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
          string lastWrittenUsername = "";
          _tabTitleSyncTimer.Tick += (s, ev) =>
-@@ -445,8 +812,44 @@ public partial class MainWindow : Window
+@@ -445,8 +813,45 @@ public partial class MainWindow : Window
          _tabTitleSyncTimer.Start();
      }
  
@@ -50324,12 +50491,13 @@ index b7f02fa..1ae3b90 100644
 +
      private void MainWindow_Closed(object? sender, EventArgs e)
      {
++        DisposeWebsitePanel();
 +        _optionCommandTimer?.Stop();
 +        Skua.Core.Services.OptionSharing.Remove(Environment.ProcessId);
          App.DisposeTrayIcon();
          _tabTitleSyncTimer?.Stop();
          try
-@@ -492,8 +895,12 @@ public partial class MainWindow : Window
+@@ -492,8 +897,12 @@ public partial class MainWindow : Window
                  // Hiding alone leaves the indeterminate animation running at the monitor's refresh rate.
                  LoadingBar.IsIndeterminate = false;
                  LoadingBar.IsVisible = false;
@@ -50344,7 +50512,7 @@ index b7f02fa..1ae3b90 100644
                  try
                  {
                      FlashHost?.SetScaleMode(false);
-@@ -504,6 +911,114 @@ public partial class MainWindow : Window
+@@ -504,6 +913,114 @@ public partial class MainWindow : Window
          }
      }
  
@@ -50459,7 +50627,7 @@ index b7f02fa..1ae3b90 100644
  
  #if IS_WINDOWS
      /// <summary>
-@@ -652,19 +1167,19 @@ public partial class MainWindow : Window
+@@ -652,19 +1169,19 @@ public partial class MainWindow : Window
              return result;
          }
  
@@ -50488,7 +50656,7 @@ index b7f02fa..1ae3b90 100644
                  
                  this.MinWidth = 0;
                  this.MinHeight = 0;
-@@ -682,15 +1197,43 @@ public partial class MainWindow : Window
+@@ -682,15 +1199,43 @@ public partial class MainWindow : Window
          }
          else if (uMsg == WM_SKUA_LOGIN)
          {
@@ -50536,7 +50704,7 @@ index b7f02fa..1ae3b90 100644
          else if (uMsg == 0x0400 + 448) // WM_SKUA_LOGOUT
          {
              Ioc.Default.GetRequiredService<IScriptServers>().Logout();
-@@ -846,6 +1389,15 @@ public partial class MainWindow : Window
+@@ -846,6 +1391,15 @@ public partial class MainWindow : Window
                      }
                      break;
              }
@@ -50552,7 +50720,7 @@ index b7f02fa..1ae3b90 100644
              return IntPtr.Zero;
          }
          else if (uMsg == WM_SKUA_START_SCRIPT)
-@@ -1025,46 +1577,14 @@ public partial class MainWindow : Window
+@@ -1025,46 +1579,14 @@ public partial class MainWindow : Window
          }
          else if (uMsg == 0x0400 + 452) // WM_SKUA_THROTTLE
          {

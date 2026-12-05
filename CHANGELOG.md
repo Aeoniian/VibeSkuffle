@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.1.17
+
+### Fixed
+- **Built-in Wiki & Website Sidebar:** Restored `RegisterWebsitePanel()` and `DisposeWebsitePanel()` lifecycle hooks in the client window so in-game wiki and website links open the sidebar again.
+- **Advanced Skills Rule Editor:** Replaced the read-only property grid in the skill rule editor dialog (`Edit Selected Skill`) with editable controls (`Use Rule`, `Skip`, `Wait`, `Health`, `Mana`, `Party HP`, and `Aura` with `#` stacks / `s` seconds remaining toggle).
+
+Update from v1.1.x through **Manager → Updater**. If you use v1.0.53 or earlier, download the Windows ZIP and extract it into a separate folder.
+
+
 ## v1.1.16
 
 ### Added
