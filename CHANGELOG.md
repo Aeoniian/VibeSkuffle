@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.1.18
+
+### Fixed
+- **Tab Switching, Minimize & Grid View Stability:** Moved background throttle and visibility updates out of the synchronous `WndProc` handler onto the UI dispatcher with coalescing, rate-limited background memory trimming to at most once per minute instead of every tab switch, and removed an async `SWP_SHOWWINDOW` / `SW_HIDE` race on minimize — preventing 0 FPS stalls, black-screen crashes, and unexpected relogins across multi-client sessions.
+
+Update from v1.1.x through **Manager → Updater**. If you use v1.0.53 or earlier, download the Windows ZIP and extract it into a separate folder.
+
+
 ## v1.1.17
 
 ### Fixed
