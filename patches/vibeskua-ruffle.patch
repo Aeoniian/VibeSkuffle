@@ -60869,10 +60869,10 @@ index 3331e49..698d522 100644
                  if (!int.TryParse(value, out int result) || result < 50 || result > 2000)
 diff --git a/Skua.Manager.Avalonia/Controls/ToastHost.cs b/Skua.Manager.Avalonia/Controls/ToastHost.cs
 new file mode 100644
-index 0000000..440fa51
+index 0000000..d23e3b5
 --- /dev/null
 +++ b/Skua.Manager.Avalonia/Controls/ToastHost.cs
-@@ -0,0 +1,167 @@
+@@ -0,0 +1,179 @@
 +using Avalonia;
 +using Avalonia.Controls;
 +using Avalonia.Layout;
@@ -60956,11 +60956,11 @@ index 0000000..440fa51
 +    }
 +
 +    /// <summary>Shows <paramref name="text"/> as a toast. Safe from any thread.</summary>
-+    public void Push(string text)
++    public void Push(string text, bool highlight = false)
 +    {
 +        if (!Dispatcher.UIThread.CheckAccess())
 +        {
-+            Dispatcher.UIThread.Post(() => Push(text));
++            Dispatcher.UIThread.Post(() => Push(text, highlight));
 +            return;
 +        }
 +
@@ -60981,26 +60981,38 @@ index 0000000..440fa51
 +            VerticalAlignment = VerticalAlignment.Center,
 +            Margin = new Thickness(0, 0, 10, 0),
 +        };
-+        bar.Bind(Border.BackgroundProperty, this.GetResourceObservable(failure ? "SkuaDangerBrush" : "SkuaAccentBrush"));
 +        var label = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, MaxWidth = 320, VerticalAlignment = VerticalAlignment.Center };
-+        label.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("SkuaTextBrush"));
 +        var row = new StackPanel { Orientation = Orientation.Horizontal, Children = { bar, label } };
 +        var card = new Border
 +        {
 +            Child = row,
 +            Padding = new Thickness(14, 10),
 +            CornerRadius = new CornerRadius(10),
-+            BorderThickness = new Thickness(1),
++            BorderThickness = new Thickness(highlight ? 1.5 : 1),
 +            HorizontalAlignment = HorizontalAlignment.Right,
 +            VerticalAlignment = VerticalAlignment.Bottom,
 +            RenderTransform = shift,
 +            Opacity = 0,
 +            BoxShadow = new BoxShadows(new BoxShadow { Blur = 16, OffsetY = 4, Color = Color.FromArgb(90, 0, 0, 0) }),
 +        };
-+        card.Bind(Border.BackgroundProperty, this.GetResourceObservable("SkuaSurfaceBrush"));
-+        card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("SkuaBorderBrush"));
 +
-+        _toasts.Add(new Toast { Text = text, View = card, Shift = shift, Born = now, Life = failure ? 7.0 : 4.5 });
++        if (highlight)
++        {
++            bar.Background = new SolidColorBrush(Color.Parse("#4ADE80"));
++            label.Foreground = new SolidColorBrush(Color.Parse("#F0FDF4"));
++            label.FontWeight = FontWeight.SemiBold;
++            card.Background = new SolidColorBrush(Color.Parse("#166534"));
++            card.BorderBrush = new SolidColorBrush(Color.Parse("#22C55E"));
++        }
++        else
++        {
++            bar.Bind(Border.BackgroundProperty, this.GetResourceObservable(failure ? "SkuaDangerBrush" : "SkuaAccentBrush"));
++            label.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("SkuaTextBrush"));
++            card.Bind(Border.BackgroundProperty, this.GetResourceObservable("SkuaSurfaceBrush"));
++            card.Bind(Border.BorderBrushProperty, this.GetResourceObservable("SkuaBorderBrush"));
++        }
++
++        _toasts.Add(new Toast { Text = text, View = card, Shift = shift, Born = now, Life = failure || highlight ? 7.0 : 4.5 });
 +        Children.Add(card);
 +        while (_toasts.Count > MostShown)
 +            Remove(_toasts[0]);
@@ -62611,7 +62623,7 @@ index 360bd65..2c834a3 100644
                  }
                  catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
 diff --git a/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml b/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml
-index ce05def..31d77bc 100644
+index ce05def..462f4de 100644
 --- a/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml
 +++ b/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml
 @@ -9,39 +9,35 @@
@@ -62666,7 +62678,7 @@ index ce05def..31d77bc 100644
                          Width="160"
                          Classes="skua-button" />
  
-@@ -52,6 +48,24 @@
+@@ -52,6 +48,30 @@
                          Width="160"
                          Classes="skua-button skua-primary" />
              </StackPanel>
@@ -62682,38 +62694,76 @@ index ce05def..31d77bc 100644
 +                <TextBlock Text="{Binding ReleaseNotes}" TextWrapping="Wrap" MaxWidth="650" />
 +            </ScrollViewer>
 +
-+            <Button Content="Preview Support Report"
-+                    Click="SupportReport_Click"
-+                    HorizontalAlignment="Center"
-+                    Margin="0,0,0,4"
-+                    Width="180"
-+                    Classes="skua-button" />
++            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="12" Margin="0,0,0,4">
++                <Button Content="Preview Support Report"
++                        Click="SupportReport_Click"
++                        Width="180"
++                        Classes="skua-button" />
++                <Button x:Name="PreviewSimulateUpdateButton"
++                        Content="Test Update Toast"
++                        Click="SimulateUpdateNotification_Click"
++                        IsVisible="False"
++                        Width="160"
++                        Classes="skua-button" />
++            </StackPanel>
          </StackPanel>
 -    </Grid>
 +    </ScrollViewer>
  </UserControl>
 diff --git a/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml.cs b/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml.cs
-index a8ce715..c07a71a 100644
+index a8ce715..78b8c34 100644
 --- a/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml.cs
 +++ b/Skua.Manager.Avalonia/Views/AppUpdaterView.axaml.cs
-@@ -4,9 +4,14 @@ namespace Skua.Manager.Avalonia.Views;
+@@ -1,12 +1,46 @@
+ using Avalonia.Controls;
++using System;
++using System.IO;
+ 
+ namespace Skua.Manager.Avalonia.Views;
  
  public partial class AppUpdaterView : UserControl
  {
++    private static string ReadPreviewVersion()
++    {
++        try
++        {
++            string path = Path.Combine(AppContext.BaseDirectory, "release-version.txt");
++            if (File.Exists(path))
++                return File.ReadAllText(path).Trim();
++        }
++        catch { }
++        return string.Empty;
++    }
++
 +    private void SupportReport_Click(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
 +    {
 +        var window = new SupportReportWindow();
 +        if (TopLevel.GetTopLevel(this) is Window owner) window.Show(owner); else window.Show();
 +    }
 +
++    private void SimulateUpdateNotification_Click(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)
++    {
++        string version = ReadPreviewVersion();
++        if (string.IsNullOrWhiteSpace(version))
++            version = "v1.1.19-preview";
++        if (TopLevel.GetTopLevel(this) is MainWindow main)
++            main.ShowUpdateNotification(version);
++        else
++            Controls.ToastHost.Current?.Push($"Update available: {version}", highlight: true);
++    }
++
      public AppUpdaterView()
      {
          global::Avalonia.Markup.Xaml.AvaloniaXamlLoader.Load(this);
++        if (this.FindControl<Button>("PreviewSimulateUpdateButton") is { } btn)
++        {
++            btn.IsVisible = ReadPreviewVersion().Contains("preview", StringComparison.OrdinalIgnoreCase);
++        }
      }
  }
 -
 diff --git a/Skua.Manager.Avalonia/Views/MainWindow.axaml b/Skua.Manager.Avalonia/Views/MainWindow.axaml
-index bb56a67..f718ff8 100644
+index bb56a67..cd6f1f6 100644
 --- a/Skua.Manager.Avalonia/Views/MainWindow.axaml
 +++ b/Skua.Manager.Avalonia/Views/MainWindow.axaml
 @@ -3,6 +3,8 @@
@@ -62744,8 +62794,8 @@ index bb56a67..f718ff8 100644
 +                Margin="8,0,8,4"
 +                Padding="10,6"
 +                CornerRadius="6"
-+                Background="{DynamicResource SkuaSurfaceBrush}"
-+                BorderBrush="{DynamicResource SkuaAccentBrush}"
++                Background="#143D24"
++                BorderBrush="#22C55E"
 +                BorderThickness="1">
 +            <DockPanel LastChildFill="True">
 +                <StackPanel DockPanel.Dock="Right"
@@ -62770,7 +62820,7 @@ index bb56a67..f718ff8 100644
 +                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
 +                    <materialIcons:MaterialIcon Kind="DownloadCircleOutline"
 +                                                Width="16" Height="16"
-+                                                Foreground="{DynamicResource SkuaAccentBrush}"
++                                                Foreground="#4ADE80"
 +                                                VerticalAlignment="Center" />
 +                    <TextBlock x:Name="UpdateBannerText"
 +                               Text="New VibeSkuffle update available."
@@ -62796,7 +62846,7 @@ index bb56a67..f718ff8 100644
  
  </Window>
 diff --git a/Skua.Manager.Avalonia/Views/MainWindow.axaml.cs b/Skua.Manager.Avalonia/Views/MainWindow.axaml.cs
-index 9e6e6d4..8ad69ae 100644
+index 9e6e6d4..2779ab9 100644
 --- a/Skua.Manager.Avalonia/Views/MainWindow.axaml.cs
 +++ b/Skua.Manager.Avalonia/Views/MainWindow.axaml.cs
 @@ -9,7 +9,9 @@ using Skua.Manager.Avalonia.ViewModels;
@@ -62894,7 +62944,7 @@ index 9e6e6d4..8ad69ae 100644
      private void OnThemesViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
      {
          if (e.PropertyName == nameof(ApplicationThemesViewModel.ManagerTitleBarArtworkPath))
-@@ -124,4 +175,55 @@ public partial class MainWindow : Window
+@@ -124,4 +175,57 @@ public partial class MainWindow : Window
      {
          recipient._allowClose = true;
      }
@@ -62919,19 +62969,21 @@ index 9e6e6d4..8ad69ae 100644
 +                return;
 +
 +            _notifiedUpdateVersion = versionName;
-+            await Dispatcher.UIThread.InvokeAsync(() =>
-+            {
-+                if (UpdateBannerText is not null)
-+                    UpdateBannerText.Text = $"New VibeSkuffle update available: {versionName}";
-+                if (UpdateBannerBorder is not null)
-+                    UpdateBannerBorder.IsVisible = true;
-+                Controls.ToastHost.Current?.Push($"Update available: {versionName}");
-+            });
++            await Dispatcher.UIThread.InvokeAsync(() => ShowUpdateNotification(versionName));
 +        }
 +        catch
 +        {
 +            // Silent failure on background update checks.
 +        }
++    }
++
++    internal void ShowUpdateNotification(string versionName)
++    {
++        if (UpdateBannerText is not null)
++            UpdateBannerText.Text = $"New VibeSkuffle update available: {versionName}";
++        if (UpdateBannerBorder is not null)
++            UpdateBannerBorder.IsVisible = true;
++        Controls.ToastHost.Current?.Push($"Update available: {versionName}", highlight: true);
 +    }
 +
 +    private void OpenUpdaterTab_Click(object? sender, global::Avalonia.Interactivity.RoutedEventArgs e)

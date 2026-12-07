@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.1.19
+
+### Fixed
+- **Mugetsu Display Refresh Crash:** Fixed `Request::Refresh` in Mugetsu (`app.rs`) to settle the render and present threads before reconfiguring the GPU surface when restoring from minimized or switching back to a hidden tab — preventing `wgpu` crashes and black-screen relogins on laptops and multi-client setups.
+
+### Improved
+- **Manager Update Notification:** Made the Manager update toast and banner stand out with a high-contrast emerald green highlight.
+
+Update from v1.1.x through **Manager → Updater**. If you use v1.0.53 or earlier, download the Windows ZIP and extract it into a separate folder.
+
+
 ## v1.1.18
 
 ### Fixed
