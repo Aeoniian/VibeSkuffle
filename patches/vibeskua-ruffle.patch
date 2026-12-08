@@ -58165,7 +58165,7 @@ index 77e02d6..963a266 100644
          else if (normalizedSpecifier.StartsWith($".{Path.DirectorySeparatorChar}", StringComparison.Ordinal) ||
                   normalizedSpecifier.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
 diff --git a/Skua.Core/Scripts/ScriptServers.cs b/Skua.Core/Scripts/ScriptServers.cs
-index 2f2534d..7dc1f29 100644
+index 2f2534d..819f6f0 100644
 --- a/Skua.Core/Scripts/ScriptServers.cs
 +++ b/Skua.Core/Scripts/ScriptServers.cs
 @@ -1,3 +1,4 @@
@@ -58245,7 +58245,26 @@ index 2f2534d..7dc1f29 100644
          Flash.CallGameFunction("logout");
          StrongReferenceMessenger.Default.Send<LogoutRequestedMessage, int>(new(), (int)MessageChannels.GameEvents);
          DisconnectToLogin();
-@@ -339,22 +391,29 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
+@@ -243,8 +295,7 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
+         bool memberOnly = server.Upgrade && isNonMemberAccount;
+         return !server.Online
+             || serverName.Contains("Test", StringComparison.OrdinalIgnoreCase)
+-            || IsServerFull(server)
+-            || memberOnly;
++            || ((IsServerFull(server) || server.Upgrade) && isNonMemberAccount);
+     }
+ 
+     private string? GetBlacklistReason(Server server)
+@@ -255,7 +306,7 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
+             return "offline";
+         if ((server.Name ?? string.Empty).Contains("Test", StringComparison.OrdinalIgnoreCase))
+             return "test server";
+-        if (IsServerFull(server))
++        if (IsServerFull(server) && IsNonMemberAccount())
+             return "full";
+         if (server.Upgrade && IsNonMemberAccount())
+             return "member-only";
+@@ -339,22 +390,29 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
              return preferredServer ?? FindByName(candidates, Options.ReloginServer, true);
          }
  
@@ -58279,7 +58298,7 @@ index 2f2534d..7dc1f29 100644
          if (selectedServer is not null)
              return selectedServer;
  
-@@ -486,6 +545,7 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
+@@ -486,6 +544,7 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
          try
          {
              ReloginLog($"Relogging on server {server.Name} [{server.PlayerCount}/{server.MaxPlayers}].");
@@ -58287,7 +58306,7 @@ index 2f2534d..7dc1f29 100644
              StrongReferenceMessenger.Default.Send<LogoutRequestedMessage, int>(new(), (int)MessageChannels.GameEvents);
              StrongReferenceMessenger.Default.Send<LogoutMessage, int>((int)MessageChannels.GameEvents);
              DisconnectForRelogin();
-@@ -525,13 +585,16 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
+@@ -525,13 +584,16 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
          return Task.Run(() => EnsureRelogin(serverName, CancellationToken.None)).GetAwaiter().GetResult();
      }
  
@@ -58305,7 +58324,7 @@ index 2f2534d..7dc1f29 100644
          string? preferredName = server?.Name;
          if (server is null)
          {
-@@ -559,21 +622,7 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
+@@ -559,21 +621,7 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
          IsIntentionalLogout = false;
          await GetServers(true);
          token.ThrowIfCancellationRequested();
@@ -58328,7 +58347,7 @@ index 2f2534d..7dc1f29 100644
      }
  
      private async Task WaitReloginDelay(CancellationToken token)
-@@ -661,7 +710,7 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
+@@ -661,7 +709,7 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
          return success;
      }
  
@@ -58337,7 +58356,7 @@ index 2f2534d..7dc1f29 100644
      {
          Interlocked.Increment(ref _loginLoops);
          try
-@@ -693,7 +742,7 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
+@@ -693,7 +741,7 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
                      return await WaitForWorldLoaded(token);
                  }
  
@@ -58346,7 +58365,7 @@ index 2f2534d..7dc1f29 100644
              }
              finally
              {
-@@ -706,7 +755,7 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
+@@ -706,7 +754,7 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
          }
      }
  
@@ -58355,7 +58374,7 @@ index 2f2534d..7dc1f29 100644
      {
          int tries = 0;
          HashSet<string> attemptedServers = new(StringComparer.OrdinalIgnoreCase);
-@@ -720,7 +769,17 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
+@@ -720,7 +768,17 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
                  token.ThrowIfCancellationRequested();
                  ReloginLog($"Attempt {tries}/{Options.ReloginTries}: refreshed server list ({CachedServers.Count} servers).");
  
@@ -58374,7 +58393,7 @@ index 2f2534d..7dc1f29 100644
                  if (targetServer is null)
                  {
                      ReloginLog($"Attempt {tries}/{Options.ReloginTries}: no eligible servers available.");
-@@ -729,8 +788,10 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
+@@ -729,8 +787,10 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
                      continue;
                  }
                  attemptedServers.Add(targetServer.Name ?? string.Empty);
@@ -58385,7 +58404,7 @@ index 2f2534d..7dc1f29 100644
  
                  // Teardown previous session and enforce ghost session backoff on retries
                  if (IsConnected || tries > 1)
-@@ -740,6 +801,9 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
+@@ -740,6 +800,9 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
                          ? Math.Max(10000 + (tries - 2) * 3000, Options.ReloginTryDelay)
                          : Math.Max(4000, Options.ReloginTryDelay);
                      ReloginLog($"Waiting {backoffMs / 1000.0:F1}s ghost session backoff before attempt {tries}...");
@@ -58395,7 +58414,7 @@ index 2f2534d..7dc1f29 100644
                      await Task.Delay(backoffMs, token);
                  }
  
-@@ -809,6 +873,7 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
+@@ -809,6 +872,7 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
                  if (Player.Playing && Flash.IsWorldLoaded)
                  {
                      ReloginLog($"Connected successfully to {targetServer.Name}. World loaded.");
@@ -58403,7 +58422,7 @@ index 2f2534d..7dc1f29 100644
                      return true;
                  }
  
-@@ -821,13 +886,20 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
+@@ -821,13 +885,20 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
                      await WaitReloginDelay(token);
              }
          }
@@ -58425,7 +58444,7 @@ index 2f2534d..7dc1f29 100644
          return false;
      }
  
-@@ -848,4 +920,4 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
+@@ -848,4 +919,4 @@ public partial class ScriptServers : ObservableRecipient, IScriptServers
              ReloginLog("In game, but the world did not finish loading.");
          return loaded;
      }

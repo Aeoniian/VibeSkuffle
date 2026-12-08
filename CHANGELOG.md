@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.1.20
+
+### Fixed
+- **Member Accounts on Full Servers (Artix):** Fixed `IsServerBlacklistedForRelogin` and `GetBlacklistReason` in `ScriptServers.cs` so full-server filtering (`PlayerCount >= MaxPlayers`) only applies to non-member accounts, allowing Membership accounts to join full servers like `Artix` when launching or auto-relogging.
+
+Update from v1.1.x through **Manager → Updater**. If you use v1.0.53 or earlier, download the Windows ZIP and extract it into a separate folder.
+
+
 ## v1.1.19
 
 ### Fixed
