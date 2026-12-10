@@ -62529,7 +62529,7 @@ index ae1428f..e469fcd 100644
 -                _dispatcherService.Invoke(() => SkuaProcesses.Remove(procInfo));
 -            }
 +                foreach (ProcessInfo old in SkuaProcesses.ToList())
-+                    if (old.HasExited) { SkuaProcesses.Remove(old); old.Process.Dispose(); }
++                    if (old.HasExited) SkuaProcesses.Remove(old);
 +                foreach (Process process in active)
 +                {
 +                    ProcessInfo? row = SkuaProcesses.FirstOrDefault(p => p.ProcessId == process.Id);
