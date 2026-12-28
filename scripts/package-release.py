@@ -99,8 +99,8 @@ def main():
     copy(root/'upstream-base.txt','SOURCE/upstream-base.txt')
     verify_streamer_identity(client, stage/'Assemblies/Skua.Core.dll')
     (stage/'SOURCE/mugetsu-base.txt').write_text(
-        'Mugetsu v2.0.3\n986bb349a1c403b3fa6c09f0613f329b1478c5af\n'
-        'https://github.com/mugetsu-aqw/mugetsu/releases/tag/v2.0.3\n',encoding='utf-8')
+        'Mugetsu v3.0.0\n0aed2c511feb197cbfe228bc9a4148ec2ab6065c\n'
+        'https://github.com/mugetsu-aqw/mugetsu/releases/tag/v3.0.0\n',encoding='utf-8')
     for source,target in [('README.txt','README.txt'),('LICENSES-VibeSkuffle.txt','LICENSES-VibeSkuffle.txt'),('ruffle-README.txt','ruffle/README.txt')]:
         text=(templates/source).read_text(encoding='utf-8').replace('__REPO__','Aeoniian/VibeSkuffle').replace('v1.0.0-beta',args.version)
         (stage/target).write_text(text,encoding='utf-8',newline='\r\n')
@@ -109,7 +109,7 @@ def main():
     upstream_version=base_info[0]
     base=base_info[1]
     patch_hash=hashlib.sha256((root/'patches/vibeskua-ruffle.patch').read_bytes()).hexdigest()
-    (stage/'build-info.txt').write_text(f'VibeSkuffle {args.version}\n{upstream_version} · upstream {base}\nMugetsu 2.0.3 with VibeSkuffle bridge\nFork patch SHA256 {patch_hash}\n',encoding='utf-8')
+    (stage/'build-info.txt').write_text(f'VibeSkuffle {args.version}\n{upstream_version} · upstream {base}\nMugetsu 3.0.0 with VibeSkuffle bridge\nFork patch SHA256 {patch_hash}\n',encoding='utf-8')
     subprocess.run([sys.executable,str(root/'scripts/make-update-manifest.py'),str(stage),args.version],check=True)
     manifest=json.loads((stage/'vibeskuffle-update.json').read_text())
     for required in ['VibeSkuffle.exe','VibeSkuffle.Manager.exe','ruffle/Mugetsu.exe','plugins/ButlerV5.dll','plugins/Skua.Plugin.DailyTracker.dll','plugins/Skua.Plugin.Cosmetics.dll','plugins/Skua.Plugin.Omniscope.dll','FFDec/Runtime/bin/java.exe','client-update.ps1']:

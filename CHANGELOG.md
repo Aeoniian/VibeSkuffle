@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.1.22
+
+### Fixed
+- **Large Whole-Number JSON Serialization (`#6`):** Restored the AVM2 `json.rs` patch in Mugetsu 3.0.0 so whole numbers >= `2^28` (such as `CharItemID`) serialize without `.0` and `Event` built-in getters are skipped cleanly — fixing `world.myAvatar.houseitems`, inventory/bank parsing, and Auto class selection.
+- **Game HTTP Timeouts:** Restored 15s connect / 30s read timeouts in `frontend-utils/src/backends/navigator.rs` so stalled AQW login/API requests fail cleanly instead of hanging.
+- **Release Metadata & Patch:** Updated `mugetsu-base.txt`, `build-info.txt`, and `patches/skua.patch` for Mugetsu 3.0.0.
+
+Update from v1.1.x through **Manager → Updater**. If you use v1.0.53 or earlier, download the Windows ZIP and extract it into a separate folder.
+
+
 ## v1.1.21
 
 ### Updated
