@@ -1,5 +1,18 @@
 # Changelog
 
+## v1.1.21
+
+### Updated
+- **Mugetsu 3.0.0 (Ruffle 0.8.0):** Upgraded the built-in renderer to Mugetsu 3.0.0 — bringing 1.2–3x higher frame rates, 20–30% lower RAM and VRAM usage, smooth scrolling menus with frame interpolation, Windows audio device switching, download retries, and graphics driver crash recovery, with VibeSkuffle's Skua bridge and right-click Graphics API menu (`Auto`, `Vulkan`, `DirectX 12`, `OpenGL`) integrated.
+
+### Fixed
+- **Army Queue Multi-Squad Transition:** Isolated each Army Queue squad into its own `--host-instance` with `--unattended` and bounded `Logout()` wait on script exit so Squad 2+ starts reliably after Squad 1 finishes.
+- **Right-Click Context Menu Crash:** Fixed an out-of-bounds panic in Mugetsu 3.0.0's right-click menu when Graphics API was set to `Auto`.
+- **Windows Sandbox / Software GPU Reset Hints:** Added staging belt mapping failure hints (`staging belt`, `Failed to get mapped range`) to GPU reset handling.
+
+Update from v1.1.x through **Manager → Updater**. If you use v1.0.53 or earlier, download the Windows ZIP and extract it into a separate folder.
+
+
 ## v1.1.20
 
 ### Fixed

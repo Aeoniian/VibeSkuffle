@@ -47927,13 +47927,26 @@ index 6885b71..39df767 100644
  
      private void AttachMainWindow()
 diff --git a/Skua.App.Avalonia/Services/SkuaStartupHandler.cs b/Skua.App.Avalonia/Services/SkuaStartupHandler.cs
-index 2bff719..c54f449 100644
+index 2bff719..f67fee5 100644
 --- a/Skua.App.Avalonia/Services/SkuaStartupHandler.cs
 +++ b/Skua.App.Avalonia/Services/SkuaStartupHandler.cs
-@@ -84,6 +84,25 @@ public sealed class SkuaStartupHandler : IDisposable
+@@ -74,8 +74,8 @@ public sealed class SkuaStartupHandler : IDisposable
+                 StrongReferenceMessenger.Default.Register<SkuaStartupHandler, PlaylistFinishedMessage, int>(this, (int)MessageChannels.ScriptStatus, async (r, m) =>
+                 {
+                     await Task.Delay(2000);
+-                    try { _bot.Servers.Logout(); } catch { }
+-                    await Task.Delay(1000);
++                    try { await Task.WhenAny(Task.Run(() => _bot.Servers.Logout()), Task.Delay(2000)); } catch { }
++                    await Task.Delay(500);
+                     Environment.Exit(0);
+                 });
+             }
+@@ -84,8 +84,27 @@ public sealed class SkuaStartupHandler : IDisposable
                  StrongReferenceMessenger.Default.Register<SkuaStartupHandler, ScriptStoppedMessage, int>(this, (int)MessageChannels.ScriptStatus, async (r, m) =>
                  {
                      await Task.Delay(2000);
+-                    try { _bot.Servers.Logout(); } catch { }
+-                    await Task.Delay(1000);
 +                    // VibeSkuffle: a stop that's part of a recovery (re-login, game window restart, Rescue Allies)
 +                    // isn't the script finishing; the script starts again afterwards, so don't close the client.
 +                    // Wait until any recovery has settled (up to 10 minutes): running again = keep going; still
@@ -47953,9 +47966,11 @@ index 2bff719..c54f449 100644
 +                    // later decides.
 +                    if (_bot.Manager.ScriptRunning || _bot.RecoveryPending)
 +                        return;
-                     try { _bot.Servers.Logout(); } catch { }
-                     await Task.Delay(1000);
++                    try { await Task.WhenAny(Task.Run(() => _bot.Servers.Logout()), Task.Delay(2000)); } catch { }
++                    await Task.Delay(500);
                      Environment.Exit(0);
+                 });
+             }
 @@ -94,12 +113,13 @@ public sealed class SkuaStartupHandler : IDisposable
  
      private void LoadGame(string function, params object[] args)
@@ -62460,6 +62475,50 @@ index dd527b1..8f2f80b 100644
 -    }
 +    [RelayCommand] private Task DownloadAndInstall() => DownloadAndInstallAsync();
  }
+diff --git a/Skua.Manager.Avalonia/ViewModels/ArmyQueueViewModel.cs b/Skua.Manager.Avalonia/ViewModels/ArmyQueueViewModel.cs
+index 016bb44..0af9292 100644
+--- a/Skua.Manager.Avalonia/ViewModels/ArmyQueueViewModel.cs
++++ b/Skua.Manager.Avalonia/ViewModels/ArmyQueueViewModel.cs
+@@ -797,6 +797,7 @@ public partial class ArmyQueueViewModel : ObservableRecipient
+             ArmyQueueStepViewModel currentStep = Steps[i];
+             currentStep.StepStatus = "Running";
+             StatusText = $"Running Squad {ActiveStepIndex}/{totalSteps}: '{currentStep.Name}' ({currentStep.Members.Count} accounts)...";
++            string squadHostId = $"army-{Guid.NewGuid():N}";
+ 
+             List<Process> activeProcesses = new();
+             Dictionary<int, ArmyQueueMemberViewModel> pidToMember = new();
+@@ -828,7 +829,7 @@ public partial class ArmyQueueViewModel : ObservableRecipient
+                         : GetStepStorageName(currentStep);
+                 }
+ 
+-                Process? proc = LaunchMemberProcess(acc, targetScript, optionsStorage);
++                Process? proc = LaunchMemberProcess(acc, targetScript, optionsStorage, squadHostId);
+                 if (proc != null)
+                 {
+                     member.ProcessId = proc.Id;
+@@ -938,7 +939,7 @@ public partial class ArmyQueueViewModel : ObservableRecipient
+         }
+     }
+ 
+-    private Process? LaunchMemberProcess(IAccountItemViewModel acc, string scriptPath, string? optionsStorage = null)
++    private Process? LaunchMemberProcess(IAccountItemViewModel acc, string scriptPath, string? optionsStorage = null, string? hostInstanceId = null)
+     {
+         try
+         {
+@@ -977,6 +978,13 @@ public partial class ArmyQueueViewModel : ObservableRecipient
+                 }
+             }
+ 
++            if (!string.IsNullOrWhiteSpace(hostInstanceId))
++            {
++                psi.ArgumentList.Add("--host-instance");
++                psi.ArgumentList.Add(hostInstanceId);
++            }
++
++            psi.ArgumentList.Add("--unattended");
+             psi.ArgumentList.Add("--exit-on-script-stop");
+ 
+             Process? process = Process.Start(psi);
 diff --git a/Skua.Manager.Avalonia/ViewModels/LauncherViewModel.cs b/Skua.Manager.Avalonia/ViewModels/LauncherViewModel.cs
 index ae1428f..e469fcd 100644
 --- a/Skua.Manager.Avalonia/ViewModels/LauncherViewModel.cs
